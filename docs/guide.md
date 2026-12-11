@@ -38,7 +38,7 @@ Sixteen source modules: core (JSON/model), scenario (compiler), diff, invariants
 
 ## 5. Environment management
 
-The environment manager starts each fixture in a new child JVM with bounded memory. Ports are assigned dynamically on loopback. A private per-run session distinguishes the owned process. Sequential mode reduces concurrent resource use; parallel mode starts independent baseline and candidate JVMs. The replay engine permits parallel independent reads, not ambiguous shared-object writes. The manager terminates its own children on close. It does not operate a user's Docker or database installation.
+The environment manager starts each fixture in a new child JVM with bounded memory. Ports are assigned dynamically on loopback. Service readiness waits at most 30 seconds per owned JVM and shares a 60-second startup budget across the environment; exhausted startup kills only its owned children and blocks the run. A private per-run session distinguishes the owned process. Sequential mode reduces concurrent resource use; parallel mode starts independent baseline and candidate JVMs. The replay engine permits parallel independent reads, not ambiguous shared-object writes. The manager terminates its own children on close. It does not operate a user's Docker or database installation.
 
 ## 6. Scenario DSL
 

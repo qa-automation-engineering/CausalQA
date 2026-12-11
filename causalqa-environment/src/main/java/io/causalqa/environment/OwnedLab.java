@@ -27,8 +27,9 @@ public final class OwnedLab implements AutoCloseable {
     private OwnedLab(List<Child> children,Child gateway,String token){
         this.children=List.copyOf(children);this.gateway=gateway;this.token=token;
     }
-    private static Child launch(String fixture,FixtureMode mode,long seed,String token,String role,int resource,int billing,int notification)
+    private static Child launch(String fixture,FixtureMode mode,long seed,String token,String role,int resource,int billing,int notification,long startupDeadline)
             throws IOException,InterruptedException{
+        if(System.nanoTime()>=startupDeadline)throw new IOException("Owned environment startup budget exhausted");
         String java=Path.of(System.getProperty("java.home"),"bin",System.getProperty("os.name").startsWith("Windows")?"java.exe":"java").toString();
         Process p=new ProcessBuilder(java,"-Xms12m","-Xmx96m","-cp",System.getProperty("java.class.path"),
                 FixtureMain.class.getName(),fixture,mode.name(),Long.toString(seed),role,
@@ -40,7 +41,7 @@ public final class OwnedLab implements AutoCloseable {
             try(ExecutorService executor=Executors.newVirtualThreadPerTaskExecutor()){
                 Future<String> ready=executor.submit(()->{try(var input=new BufferedReader(new InputStreamReader(p.getInputStream(),StandardCharsets.UTF_8))){return input.readLine();}});
                 String line;
-                try{line=ready.get(15,TimeUnit.SECONDS);}
+                try{line=ready.get(Math.max(1,Math.min(TimeUnit.SECONDS.toNanos(30),startupDeadline-System.nanoTime())),TimeUnit.NANOSECONDS);}
                 catch(ExecutionException|TimeoutException e){p.destroyForcibly();throw new IOException("Owned service readiness failed: "+role,e);}
                 if(line==null||line.length()>4096)throw new IOException("Service did not report readiness");
                 var info=Json.map(Json.parse(line));
@@ -55,15 +56,16 @@ public final class OwnedLab implements AutoCloseable {
     public static OwnedLab start(String fixture,FixtureMode mode,long seed)throws IOException,InterruptedException{
         if(!Set.of("orders","subscriptions").contains(fixture)||seed<0)throw new IllegalArgumentException("Unsupported owned fixture");
         byte[] random=new byte[32];TOKENS.nextBytes(random);String token=HexFormat.of().formatHex(random);
+        long startupDeadline=System.nanoTime()+TimeUnit.SECONDS.toNanos(60);
         List<Child> started=new ArrayList<>();
         try{
             Child gateway;
             if(fixture.equals("subscriptions")){
-                Child resource=launch(fixture,mode,seed,token,"entitlement",0,0,0);started.add(resource);
-                Child billing=launch(fixture,mode,seed,token,"billing",0,0,0);started.add(billing);
-                Child notification=launch(fixture,mode,seed,token,"notification",0,0,0);started.add(notification);
-                gateway=launch(fixture,mode,seed,token,"subscription",resource.port(),billing.port(),notification.port());
-            }else gateway=launch(fixture,mode,seed,token,"bundled",0,0,0);
+                Child resource=launch(fixture,mode,seed,token,"entitlement",0,0,0,startupDeadline);started.add(resource);
+                Child billing=launch(fixture,mode,seed,token,"billing",0,0,0,startupDeadline);started.add(billing);
+                Child notification=launch(fixture,mode,seed,token,"notification",0,0,0,startupDeadline);started.add(notification);
+                gateway=launch(fixture,mode,seed,token,"subscription",resource.port(),billing.port(),notification.port(),startupDeadline);
+            }else gateway=launch(fixture,mode,seed,token,"bundled",0,0,0,startupDeadline);
             started.add(gateway);
             if(started.stream().map(Child::port).distinct().count()!=started.size())throw new IOException("Duplicate service port");
             return new OwnedLab(started,gateway,token);
