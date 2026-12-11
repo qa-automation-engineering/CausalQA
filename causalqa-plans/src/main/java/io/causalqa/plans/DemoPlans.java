@@ -73,6 +73,60 @@ public final class DemoPlans {
         add(rules,"early-no-capture",op("eq",ref("earlySnapshot:ledger","/captured"),lit(0)));
         return new Plan(scenario,Policy.compile(scenario,Json.obj("schemaVersion",1,"normalization",norms,"invariants",rules.stream().map(InvariantEngine.Rule::json).toList())));
     }
+    /** A separate SubscriptionFlow journey: current-period repricing, paid access and renewal. */
+    public static Plan subscriptionLifecycle(long seed){
+        List<Object> steps=new ArrayList<>();String ref="create";
+        steps.add(step("create","CREATE",List.of(),Json.obj("units",2,"price",100),true));
+        steps.add(step("confirm","CONFIRM",List.of("create"),refId(ref),true));
+        steps.add(step("initial","SNAPSHOT",List.of("confirm"),refId(ref),true));
+        steps.add(step("upgrade","CHANGE_PLAN",List.of("initial"),Json.obj("id",Json.obj("ref","create.id"),"price",150,"key","upgrade-one"),true));
+        steps.add(step("upgraded","SNAPSHOT",List.of("upgrade"),refId(ref),true));
+        steps.add(step("upgradeAgain","CHANGE_PLAN",List.of("upgraded"),Json.obj("id",Json.obj("ref","create.id"),"price",150,"key","upgrade-one"),true));
+        steps.add(step("repeated","SNAPSHOT",List.of("upgradeAgain"),refId(ref),true));
+        steps.add(step("downgrade","CHANGE_PLAN",List.of("repeated"),Json.obj("id",Json.obj("ref","create.id"),"price",120,"key","downgrade-one"),true));
+        steps.add(step("downgraded","SNAPSHOT",List.of("downgrade"),refId(ref),true));
+        steps.add(step("suspend","SUSPEND",List.of("downgraded"),refId(ref),true));
+        steps.add(step("suspended","SNAPSHOT",List.of("suspend"),refId(ref),true));
+        steps.add(step("restore","RESTORE",List.of("suspended"),refId(ref),true));
+        steps.add(step("restored","SNAPSHOT",List.of("restore"),refId(ref),true));
+        steps.add(step("renew","RENEW",List.of("restored"),Json.obj("id",Json.obj("ref","create.id"),"key","period-two"),true));
+        steps.add(step("renewed","SNAPSHOT",List.of("renew"),refId(ref),true));
+        steps.add(step("cancel","CANCEL",List.of("renewed"),refId(ref),true));
+        steps.add(step("cancelled","SNAPSHOT",List.of("cancel"),refId(ref),true));
+        steps.add(step("events","EVENTS",List.of("cancelled"),refId(ref),true));
+        var scenario=Compiler.compile(Json.obj("schemaVersion",1,"name","subscriptionflow-lifecycle","fixture","subscriptions","seed",seed,"steps",steps));
+        Map<String,Object> norms=new TreeMap<>();
+        for(var s:scenario.steps()){
+            if(Set.of(Scenario.Op.CREATE,Scenario.Op.CONFIRM,Scenario.Op.CHANGE_PLAN,Scenario.Op.SUSPEND,Scenario.Op.RESTORE,Scenario.Op.RENEW,Scenario.Op.CANCEL).contains(s.op()))
+                norms.put(s.id()+":http",List.of(Json.obj("path","/body/id","mode","UUID")));
+            if(s.op()==Scenario.Op.SNAPSHOT)norms.put(s.id()+":aggregate",List.of(Json.obj("path","/id","mode","UUID")));
+        }
+        List<InvariantEngine.Rule> rules=new ArrayList<>();
+        add(rules,"initial-charge",op("eq",ref("initial:ledger","/captured"),lit(200)));
+        add(rules,"plan-upgrade-charge",op("eq",ref("upgraded:ledger","/captured"),lit(300)));
+        add(rules,"plan-upgrade-price",op("eq",ref("upgraded:aggregate","/price"),lit(150)));
+        add(rules,"plan-change-idempotent",op("eq",ref("repeated:ledger","/captureCount"),lit(2)));
+        add(rules,"plan-downgrade-credit",op("eq",ref("downgraded:ledger","/refunded"),lit(60)));
+        add(rules,"plan-downgrade-total",op("eq",ref("downgraded:aggregate","/total"),lit(240)));
+        add(rules,"suspend-state",op("eq",ref("suspended:aggregate","/state"),lit("SUSPENDED")));
+        add(rules,"suspend-access",op("eq",ref("suspended:resource","/active"),lit(0)));
+        add(rules,"restore-state",op("eq",ref("restored:aggregate","/state"),lit("ACTIVE")));
+        add(rules,"restore-entitlement",op("eq",ref("restored:resource","/active"),lit(2)));
+        add(rules,"restore-no-new-charge",op("eq",ref("restored:ledger","/captured"),lit(300)));
+        add(rules,"renew-current-plan",op("eq",ref("renewed:ledger","/captured"),lit(540)));
+        add(rules,"renew-entitlement-period",op("eq",ref("renewed:resource","/period"),lit(2)));
+        add(rules,"cancel-state",op("eq",ref("cancelled:aggregate","/state"),lit("CANCELLED")));
+        add(rules,"cancel-full-compensation",op("eq",ref("cancelled:ledger","/captured"),ref("cancelled:ledger","/refunded")));
+        add(rules,"cancel-access",op("eq",ref("cancelled:resource","/active"),lit(0)));
+        add(rules,"restore-after-suspend",op("before",ref("events:events",""),lit("SUSPENDED"),lit("RESTORED")));
+        add(rules,"renew-after-restore",op("before",ref("events:events",""),lit("RESTORED"),lit("RENEWED")));
+        return new Plan(scenario,Policy.compile(scenario,Json.obj("schemaVersion",1,"normalization",norms,"invariants",rules.stream().map(InvariantEngine.Rule::json).toList())));
+    }
+    public static Plan choose(String fixture,long seed,String journey){
+        if(journey.equals("standard"))return standard(fixture,seed);
+        if(journey.equals("lifecycle")&&fixture.equals("subscriptions"))return subscriptionLifecycle(seed);
+        throw new IllegalArgumentException("Lifecycle journey requires subscriptions");
+    }
     private static void add(List<InvariantEngine.Rule> rules,String id,Object expr){rules.add(new InvariantEngine.Rule(id,expr,List.of()));}
     private static Experiment e(String id,String fixture,FixtureMode mode,String signature,String category){return new Experiment(id,fixture,mode,signature,category);}
     public static List<Experiment> defects(){return List.of(

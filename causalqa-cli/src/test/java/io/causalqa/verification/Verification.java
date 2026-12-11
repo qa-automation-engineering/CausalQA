@@ -46,7 +46,7 @@ public final class Verification {
     private static void eq(Object expected,Object actual){if(!Objects.equals(expected,actual))throw new AssertionError("Expected "+expected+", actual "+actual);}
     private static void same(Object a,Object b){yes(Json.equal(a,b),"JSON values differ");}
     private static void reject(Check check)throws Exception {try{check.run();}catch(IllegalArgumentException|IOException e){return;}throw new AssertionError("Expected rejection");}
-    public static List<Case> cases(){List<Case> c=new ArrayList<>();json(c);compiler(c);diff(c);invariants(c);causal(c);classification(c);minimizer(c);evidence(c);benign(c);integration(c);ObservationVerification.addCases(c);TraceVerification.addCases(c);yes(c.stream().map(Case::id).distinct().count()==c.size(),"Duplicate test identifiers");return List.copyOf(c);}
+    public static List<Case> cases(){List<Case> c=new ArrayList<>();json(c);compiler(c);diff(c);invariants(c);causal(c);classification(c);minimizer(c);evidence(c);benign(c);integration(c);ObservationVerification.addCases(c);TraceVerification.addCases(c);SubscriptionVerification.addCases(c);yes(c.stream().map(Case::id).distinct().count()==c.size(),"Duplicate test identifiers");return List.copyOf(c);}
     private static Object replace(Object doc,String key,Object value){Map<String,Object> m=new TreeMap<>(Json.map(doc));m.put(key,value);return Json.freeze(m);}
     private static Object remove(Object doc,String key){Map<String,Object> m=new TreeMap<>(Json.map(doc));m.remove(key);return Json.freeze(m);}
     private static void json(List<Case> c){String cat="json-model";
