@@ -1,0 +1,37 @@
+{
+  "status": "PASS",
+  "browserVersion": "145.0.7632.6",
+  "checks": [
+    "initial-workspace",
+    "clean-comparison",
+    "financial-regression",
+    "export-json",
+    "export-csv",
+    "export-junit",
+    "export-html",
+    "causal-graph",
+    "reproduced-minimization",
+    "scenario-validation",
+    "save-and-reload-project",
+    "distributed-subscription-lifecycle",
+    "persisted-history",
+    "all-thirteen-sections",
+    "workflow-requires-explicit-owned-environments",
+    "real-http-workflow-preserves-exact-money",
+    "workflow-project-roundtrip-preserves-decimals",
+    "cancelled-workflow-never-becomes-a-release-decision",
+    "reload-retains-jobs-and-history",
+    "mobile-layout",
+    "no-browser-exceptions"
+  ],
+  "jarSha256": "d089546252e58c525f72dca1b7fb3af52cf3fad44a177bb5732cc0cf7b8c4828",
+  "screenshots": {
+    "workspace-mobile.png": "8baebf132eed33110401cc5c86f6ebe7c2cde825a60cc3fe9eec32cc1736ec7e",
+    "regression-desktop.png": "beecff8ae3c976d8b87685bc42b5a354e1781f89a05c5ac8d701de485d36e15b"
+  },
+  "scope": "Real browser, local packaged CausalQA workspace, synthetic owned environments",
+  "acceptedSourceCommit": "12b66632da041905de4c8b28f3d814060bdad897",
+  "workflowRun": "https://github.com/qa-automation-engineering/CausalQA/actions/runs/48830275554",
+  "screenshotFile": "workspace.png",
+  "originalScreenshotFile": "regression-desktop.png"
+}

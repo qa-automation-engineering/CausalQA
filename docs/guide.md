@@ -82,7 +82,7 @@ A bundle contains scenario, policy, baseline, candidate, computed comparison, HT
 
 ## 16. Test strategy and measurements
 
-The catalog contains algorithm unit cases, compiler negative cases, independent reference comparisons, evidence checks, real local HTTP experiments, allowed-change controls and browser API verification. Controlled defects have designated business signatures; infrastructure failures are not counted as detection. The permitted-change set includes live fixture pairs and distinct offline data comparisons. Benchmarks use 1,000, 10,000 and 100,000 observations, two warmups and five measured samples per workload. Report p50/p95 and heap snapshots, not production throughput or peak RSS. See `evidence/summary.json` and the actual benchmark JSON.
+The catalog contains algorithm unit cases, compiler negative cases, independent reference comparisons, evidence checks, real local HTTP experiments, allowed-change controls and browser API verification. Controlled defects have designated business signatures; infrastructure failures are not counted as detection. The permitted-change set includes live fixture pairs and distinct offline data comparisons. Benchmarks use 1,000, 10,000 and 100,000 observations, two warmups and five measured samples per workload. Report p50/p95 and heap snapshots, not production throughput or peak RSS. See [1.0.0 verification](verification-1.0.0.md) and its source-bound hosted artifacts. Files under `evidence/` retain historical development measurements for their identified revisions.
 
 ## 17. Troubleshooting and limits
 
