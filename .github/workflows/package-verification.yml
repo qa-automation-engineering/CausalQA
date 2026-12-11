@@ -1,0 +1,125 @@
+name: Verified portable distribution
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'causalqa-*/**'
+      - 'pom.xml'
+      - 'scripts/package-release.py'
+      - 'scripts/verify-maven-package.py'
+      - 'scripts/assemble-package-verification.py'
+      - 'infrastructure/Dockerfile'
+      - '.github/workflows/package-verification.yml'
+  push:
+    branches: [main, verified-package]
+    paths:
+      - '.github/workflows/package-verification.yml'
+      - 'scripts/package-release.py'
+      - 'scripts/verify-maven-package.py'
+      - 'scripts/assemble-package-verification.py'
+      - 'infrastructure/Dockerfile'
+permissions:
+  contents: read
+jobs:
+  verify:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: ubuntu-24.04, name: linux-1}
+          - {os: ubuntu-24.04, name: linux-2}
+          - {os: windows-latest, name: windows}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - name: Full Maven verification with aggregate coverage
+        shell: bash
+        run: |
+          if [ "$RUNNER_OS" = Windows ]; then
+            ./mvnw.cmd -B -ntp -Pcoverage,quality -Dcausalqa.test.profile=full clean verify
+          else
+            ./mvnw -B -ntp -Pcoverage,quality -Dcausalqa.test.profile=full clean verify
+          fi
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: failure()
+        with:
+          name: failed-fixture-evidence-${{ matrix.name }}
+          path: causalqa-cli/target/verification-failures
+          if-no-files-found: warn
+      - run: python scripts/verify-maven-package.py --out verification-runs/distribution/maven
+      - run: python scripts/package-release.py --out verification-runs/distribution/package
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: candidate-${{ matrix.name }}
+          path: verification-runs/distribution/
+          if-no-files-found: error
+  container:
+    needs: verify
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: candidate-linux-1
+          path: package-artifact
+      - name: Run real container distribution
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p container-context verification-runs/container
+          unzip -p package-artifact/package/CausalQA-portable.zip causalqa.jar > container-context/causalqa.jar
+          cp infrastructure/Dockerfile container-context/Dockerfile
+          docker build --tag causalqa-package:verification container-context
+          flags=(--rm --network none --read-only --memory 2g --cpus 2 --pids-limit 256 --tmpfs /tmp:rw,exec,nosuid,nodev,mode=1777 --tmpfs /data:rw,mode=1777)
+          docker run "${flags[@]}" causalqa-package:verification demo --fixture subscriptions --variant CLEAN > verification-runs/container/control.json
+          set +e
+          docker run "${flags[@]}" causalqa-package:verification demo --fixture orders --variant REFUND_SHORT > verification-runs/container/regression.json
+          code=$?
+          set -e
+          test "$code" = 2
+          python - <<'PY'
+          import json,os,pathlib
+          p=pathlib.Path('verification-runs/container')
+          a=json.loads((p/'control.json').read_text())
+          b=json.loads((p/'regression.json').read_text())
+          assert a['status'] in {'PASS','EXPECTED_CHANGE'} and a['releaseAllowed'] is True and a['complete'] is True and not a['signatures']
+          assert b['status']=='REGRESSION' and b['releaseAllowed'] is False and b['complete'] is True
+          assert 'invariant|compensated-money' in b['signatures']
+          (p/'summary.json').write_text(json.dumps({'status':'PASS','sourceCommit':os.environ['GITHUB_SHA'],'cleanControl':a,'controlledRegression':b,'network':'none','scope':'Native packaged JAR in a real disposable Linux container'},indent=2)+'\n')
+          PY
+      - run: python scripts/container-web-verify.py --image causalqa-package:verification --out verification-runs/container/web
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: container-verification
+          path: verification-runs/container
+          if-no-files-found: error
+  aggregate:
+    needs: [verify, container]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          pattern: candidate-*
+          path: verified-jobs
+      - run: python scripts/assemble-package-verification.py --evidence verified-jobs --revision "$GITHUB_SHA" --out verification-runs/distribution-gate
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: distribution-gate
+          path: verification-runs/distribution-gate
+          if-no-files-found: error

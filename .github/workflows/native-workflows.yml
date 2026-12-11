@@ -1,0 +1,78 @@
+name: Native user-workflow acceptance
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'causalqa-*/**'
+      - '**/pom.xml'
+      - '.github/workflows/native-workflows.yml'
+      - 'scripts/normalize-junit.py'
+permissions:
+  contents: read
+jobs:
+  sql-kafka:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:17.5@sha256:aadf2c0696f5ef357aa7a68da995137f0cf17bad0bf6e1f17de06ae5c769b302
+        env:
+          POSTGRES_PASSWORD: causalqa_ephemeral_admin
+        ports:
+          - 15432:5432
+        options: >-
+          --health-cmd="pg_isready -U postgres"
+          --health-interval=5s --health-timeout=5s --health-retries=20
+      kafka:
+        image: apache/kafka:4.1.1@sha256:0bc1bb2478f45b6cea78864df86acdc11e8df2c5172477819a4d12942cbe5d40
+        env:
+          KAFKA_NODE_ID: '1'
+          KAFKA_PROCESS_ROLES: broker,controller
+          KAFKA_LISTENERS: PLAINTEXT://:19092,CONTROLLER://:19093
+          KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://127.0.0.1:19092
+          KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+          KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT
+          KAFKA_CONTROLLER_QUORUM_VOTERS: 1@localhost:19093
+          KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: '1'
+          KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: '1'
+          KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: '1'
+          KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: '0'
+          KAFKA_HEAP_OPTS: -Xms256m -Xmx512m
+          CLUSTER_ID: MkU3OEVBNTcwNTJENDM2Qk
+        ports:
+          - 19092:19092
+        options: >-
+          --health-cmd="/opt/kafka/bin/kafka-broker-api-versions.sh --bootstrap-server localhost:19092"
+          --health-interval=10s --health-timeout=10s --health-retries=18
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - name: Three fresh native workflow repetitions
+        env:
+          CAUSALQA_NATIVE_TEST_LAB: owned-ephemeral
+          CAUSALQA_NATIVE_SQL_PORT: '15432'
+          CAUSALQA_NATIVE_KAFKA_PORT: '19092'
+          CAUSALQA_NATIVE_SQL_ADMIN_PASSWORD: causalqa_ephemeral_admin
+          CAUSALQA_WORKFLOW_READER_PASSWORD: causalqa_ephemeral_reader
+        shell: bash
+        run: |
+          for iteration in 1 2 3; do
+            export CAUSALQA_NATIVE_EVIDENCE_OUT=verification-runs/native-workflow-$iteration-data
+            ./mvnw -B -ntp -Dtest=NativeWorkflowIT -Dsurefire.failIfNoSpecifiedTests=false test
+            python scripts/normalize-junit.py --input causalqa-cli/target/surefire-reports/TEST-io.causalqa.verification.nativeapi.NativeWorkflowIT.xml --out verification-runs/native-workflow-$iteration --min-tests 5
+          done
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: native-user-workflow-evidence
+          path: verification-runs/native-workflow-*
+          if-no-files-found: warn

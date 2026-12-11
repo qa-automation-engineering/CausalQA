@@ -1,6 +1,13 @@
 name: SubscriptionFlow distributed acceptance
 on:
   workflow_dispatch:
+  pull_request:
+    paths:
+      - 'causalqa-*/**'
+      - 'scripts/**'
+      - 'demos/**'
+      - '.github/workflows/**'
+      - 'pom.xml'
   push:
     branches: [main, subscriptionflow-acceptance]
     paths:
@@ -10,7 +17,7 @@ permissions:
   contents: read
 jobs:
   distributed:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
@@ -25,7 +32,7 @@ jobs:
         with:
           python-version: '3.12'
       - run: ./mvnw -B -ntp -DskipTests=true package
-      - run: python demos/subscriptionflow/verify.py --jar causalqa-cli/target/causalqa-cli-0.1.0-SNAPSHOT.jar --out verification-runs/subscriptionflow
+      - run: python demos/subscriptionflow/verify.py --jar causalqa-cli/target/causalqa-cli-1.0.0.jar --out verification-runs/subscriptionflow
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:

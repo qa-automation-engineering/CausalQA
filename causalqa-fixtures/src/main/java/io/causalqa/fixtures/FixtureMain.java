@@ -75,7 +75,7 @@ public final class FixtureMain implements AutoCloseable {
     public int port(){return gatewayPort;}
     private int serve(Map<String,Operation> operations) throws IOException {
         HttpServer server=HttpServer.create(new InetSocketAddress(InetAddress.getByName(LOOPBACK),0),32);servers.add(server);server.setExecutor(executor);
-        server.createContext("/",ex->{try{Response reply=handle(ex,operations);byte[] data=Json.wire(reply.body()).getBytes(StandardCharsets.UTF_8);ex.getResponseHeaders().set("Content-Type","application/json; charset=utf-8");ex.getResponseHeaders().set("Cache-Control","no-store");ex.getResponseHeaders().set("Connection","close");ex.sendResponseHeaders(reply.status(),data.length);ex.getResponseBody().write(data);}catch(IOException ignored){}finally{ex.close();}});server.start();return server.getAddress().getPort();
+        server.createContext("/",ex->{try{Response reply=handle(ex,operations);byte[] data=Json.wire(reply.body()).getBytes(StandardCharsets.UTF_8);ex.getResponseHeaders().set("Content-Type","application/json; charset=utf-8");ex.getResponseHeaders().set("Cache-Control","no-store");ex.sendResponseHeaders(reply.status(),data.length);ex.getResponseBody().write(data);}catch(IOException ignored){}finally{ex.close();}});server.start();return server.getAddress().getPort();
     }
     private Response handle(HttpExchange ex,Map<String,Operation> ops){
         if(!ex.getRemoteAddress().getAddress().isLoopbackAddress()||!token.equals(ex.getRequestHeaders().getFirst(FixtureProtocol.HEADER)))return new Response(403,Json.obj("error","lab session required"));

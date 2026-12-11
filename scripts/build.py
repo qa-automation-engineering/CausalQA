@@ -57,7 +57,7 @@ def build():
         if not files:raise RuntimeError('Empty Java module: '+name)
         compile_sources(files,dest,[built[d] for d in built])
         resources=module/'src/main/resources'
-        if resources.exists():shutil.copytree(resources,dest,dirs_exist_ok=True,ignore=shutil.ignore_patterns('io.causalqa.observation.NativeTransport'))
+        if resources.exists():shutil.copytree(resources,dest,dirs_exist_ok=True,ignore=shutil.ignore_patterns('io.causalqa.observation.NativeTransport','io.causalqa.server.HttpRuntimeFactory','io.causalqa.observation.WorkflowTransport'))
         built[name]=dest
         for f in dest.rglob('*'):
             if not f.is_file():continue
@@ -68,7 +68,7 @@ def build():
         print('COMPILED',name,flush=True)
     jar=BUILD/'causalqa.jar'
     call([tool('jar'),'--create','--file',jar,'--main-class','io.causalqa.cli.Main','-C',classes,'.'])
-    tests=[p for p in (ROOT/'causalqa-cli/src/test/java').rglob('*.java') if p.name!='MavenVerificationTest.java' and 'nativeapi' not in p.parts]
+    tests=[p for p in (ROOT/'causalqa-cli/src/test/java').rglob('*.java') if p.name not in {'MavenVerificationTest.java','ProjectStoreTest.java','JobRegistryTest.java','HttpWorkflowTest.java','JsonContractTest.java','OpenApiContractTest.java'} and 'nativeapi' not in p.parts]
     compile_sources(sorted(tests),BUILD/'test-classes',[jar])
     (BUILD/'source-fingerprint.txt').write_text(fingerprint()+'\n')
     (BUILD/'build.json').write_text(json.dumps({'compiler':version.strip(),'modules':records,'sourceFingerprint':fingerprint(),'jarSha256':hashlib.sha256(jar.read_bytes()).hexdigest()},indent=2)+'\n')

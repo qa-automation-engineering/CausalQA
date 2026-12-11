@@ -1,22 +1,28 @@
-# Acceptance against original specification 1.0
+# Acceptance and evidence
 
-The build is a usable development implementation of the comparison engine, not a v1.0.0 release. Measured evidence is provided for the implemented scope only.
+A release is accepted only from a clean, identified Git revision. A green documentation page or a historical checkpoint is not a substitute for the following executable gates.
 
-| Requirement | Status / boundary |
-|---|---|
-| Java 21; 12–16 source modules | 16 compiled source modules; offline JDK and dependency-resolved Maven builds |
-| Scenario compiler, replay, comparison, invariants, causal analysis, minimizer, classifier, gate | Implemented and exercised in bundled scope; general branching/YAML and external execution absent |
-| Two test domains | Real synthetic local HTTP fixtures, orders and subscriptions; not the existing full OrderFlow or independent deployed SubscriptionFlow |
-| REST/gRPC/PostgreSQL/Kafka/OpenTelemetry | Real fixed local HTTP calls; native read-only PostgreSQL, Kafka and gRPC verified together (18 + 16 checks); traces offline; complete application replay still absent |
-| 30 business defects | Controlled local business variants, each with a designated oracle |
-| 30 acceptable controls | 12 live fixture comparisons and 18 offline comparison controls |
-| ≥400 checks | Executed catalog and detailed results; original per-category minima not all satisfied (notably live native adapters, UI and minimizer) |
-| Three complete repetitions | Full implemented-scope regression in fresh runner JVMs; see actual evidence |
-| Benchmarks | Actual synthetic algorithm measurements at 1k/10k/100k; no pre-approved production budgets or engineer-time experiment |
-| Coverage ≥85% lines / ≥75% branches | Aggregate algorithmic core: 96.69% lines / 83.85% branches; combined thresholds pass. Whole application: 63.43% lines / 61.02% branches. Separate JVMs and native runs are outside this instrumentation; see coverage summary. |
-| Web / CLI | Functional local browser workspace and CLI; original Spring Boot/React stack and all 13 planned sections not complete |
-| Maven, wrapper, Docker, Jenkins, CI | Official Maven Wrapper, real Maven build and hosted validation passed; five workflows and Jenkinsfile provided; Docker and Jenkins acceptance not executed |
-| Portable package | Java JAR, launchers, examples and reports; requires installed Java 21 |
-| Public repository, GitHub Pages, release 1.0.0 | Source is in a private repository; no public 1.0.0 release; final specification is not closed |
+| Gate | Implementation and evidence |
+| --- | --- |
+| Full unique catalogue, no failures or skips | Maven full profile; normalized JUnit and `verify-maven-package.py` |
+| Core coverage: lines >=85%, branches >=75% | Aggregate JaCoCo across the eight declared algorithmic modules |
+| Source / bytecode correctness | `-Pquality`: Checkstyle and high-priority SpotBugs findings fail the build |
+| Three complete clean regressions | `scripts/regression.py`; separate fresh output directories |
+| SQL and Kafka real transports | NativeWorkflowIT, disposable PostgreSQL/Kafka, three independently provisioned repetitions |
+| Native gRPC | Real Netty test servers, descriptor constraints, exact 64-bit values, deadline failure |
+| Real UI | Playwright: comparisons, minimization, exports, thirteen sections, user HTTP workflows, decimal round-trip, persistence and narrow viewport |
+| Independent domains | Live OrderFlow cancellation and four-service SubscriptionFlow acceptance |
+| Installation | Two Linux runs, Windows clean extraction, full shaded JAR, launchers, exports and container execution |
+| Performance | Recorded 1k/10k/100k observations with explicit JVM/configuration and source provenance |
 
-Do not infer production safety, universal accuracy, exact engineer-time savings, or independently reviewed release status from the synthetic experiments.
+Hosted jobs upload machine-readable results and reports. JUnit properties containing workstation paths are removed from published summaries. File hashes detect accidental changes; they do not prove authorship or establish a cryptographic trust service.
+
+## Product limits
+
+Native destinations are explicit loopback test-lab connections. SQL uses named approved SELECT projections, prepared parameters and a read-only transaction. Kafka is an explicitly selected bounded snapshot and does not commit offsets. Protobuf supports unary requests; streaming methods fail validation. Trace service-edge projection is explicitly selected and does not claim complete span-graph equivalence.
+
+Workflow limits: 500 steps, 1 MiB per HTTP response, 4 MiB retained observations, bounded deadlines/polls, explicit compensation. Cross-environment endpoints/resources must be isolated. Minimization requires explicit reset operations on both environments and independently verifies its reduced replay.
+
+OpenAPI response import supports 3.1 JSON/YAML, explicit operationId/status/application-json schema and reachable local components. Remote references, recursion and unsupported validation keywords are rejected. The schema validator supports types, properties, required/additional properties, arrays, local definitions, enum/const, numeric/string/array bounds and logical composition. It does not silently approximate a full OpenAPI implementation.
+
+No numerical claim of developer productivity, complete causal attribution, production throughput or universal defect detection is made.
