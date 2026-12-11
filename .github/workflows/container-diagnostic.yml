@@ -1,0 +1,43 @@
+name: Packaged container diagnostic
+on:
+  push:
+    branches: [container-smoke-probe]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  container:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: candidate-linux-1
+          run-id: 48819900471
+          github-token: ${{ github.token }}
+          path: package-artifact
+      - name: Verify the already built native package in Docker
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p container-context verification-runs/probe
+          unzip -p package-artifact/package/CausalQA-portable.zip causalqa.jar > container-context/causalqa.jar
+          unzip -p package-artifact/package/CausalQA-portable.zip distribution.json > verification-runs/probe/artifact-source.json
+          cp infrastructure/Dockerfile container-context/Dockerfile
+          docker build --tag causalqa-probe:verification container-context
+          flags=(--rm --network none --read-only --memory 2g --cpus 2 --pids-limit 256 --tmpfs /tmp:rw,exec,nosuid,nodev,mode=1777 --tmpfs /data:rw,mode=1777)
+          docker run "${flags[@]}" causalqa-probe:verification demo --fixture subscriptions --variant CLEAN > verification-runs/probe/control.json
+          set +e
+          docker run "${flags[@]}" causalqa-probe:verification demo --fixture orders --variant REFUND_SHORT > verification-runs/probe/regression.json
+          code=$?
+          set -e
+          test "$code" = 2
+          python scripts/container-web-verify.py --image causalqa-probe:verification --out verification-runs/probe/web
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: packaged-container-diagnostic
+          path: verification-runs/probe
