@@ -1,0 +1,35 @@
+name: Publication metadata diagnostic
+on:
+  push:
+    branches: [publication-metadata-probe]
+permissions:
+  contents: read
+  actions: read
+  pull-requests: read
+jobs:
+  metadata:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ed1d6c8a3ac791178b49c69e65c694859ca934e8
+          fetch-depth: 0
+          path: accepted
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 624fa737c5df2e26cd93e751f12666fd7b2c5f9c
+          path: validator
+          persist-credentials: false
+      - name: Verify the new metadata checker against already accepted source
+        working-directory: accepted
+        run: GITHUB_SHA=ed1d6c8a3ac791178b49c69e65c694859ca934e8 python ../validator/scripts/release-readiness.py
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: publication-metadata-diagnostic
+          path: accepted/verification-runs/release
+          if-no-files-found: warn
