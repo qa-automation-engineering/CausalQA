@@ -30,8 +30,21 @@ public final class Main {
         Path storePath=Path.of(opts.getOrDefault("store","causalqa-runs"));CausalQA app=new CausalQA();
         switch(command){
             case "init"->{allowed(opts,"fixture","seed","out","journey");var p=DemoPlans.choose(opts.getOrDefault("fixture","orders"),number(opts,"seed",42),opts.getOrDefault("journey","standard"));Path dest=Path.of(opts.getOrDefault("out","causalqa-project"));Files.createDirectory(dest);writeNew(dest.resolve("scenario.json"),p.scenario().source());writeNew(dest.resolve("policy.json"),p.policy().source());out.println("Created scenario.json and policy.json");return 0;}
+            case "import-openapi"->{allowed(opts,"contract","operation","status","out");Object schema=OpenApiContract.response(ScenarioDocument.read(requiredPath(opts,"contract")),required(opts,"operation"),opts.getOrDefault("status","200"));writeNew(requiredPath(opts,"out"),schema);out.println("Selected JSON response contract exported; server URLs were not used");return 0;}
             case "validate"->{allowed(opts,"scenario","policy");var s=Compiler.compile(ScenarioDocument.read(requiredPath(opts,"scenario")));var p=Policy.compile(s,ScenarioDocument.read(requiredPath(opts,"policy")));out.println(Json.canonical(Json.obj("valid",true,"steps",s.steps().size(),"scenarioDigest",s.digest(),"policyDigest",p.digest())));return 0;}
             case "demo"->{allowed(opts,"fixture","variant","seed","mode","store","journey");var p=DemoPlans.choose(opts.getOrDefault("fixture","orders"),number(opts,"seed",42),opts.getOrDefault("journey","standard"));var b=app.execute(new EvidenceStore(storePath),p.scenario(),p.policy(),FixtureMode.valueOf(opts.getOrDefault("variant","REFUND_SHORT")),CausalQA.EnvironmentMode.valueOf(opts.getOrDefault("mode","SEQUENTIAL")),Duration.ofSeconds(90));show(out,b);return CausalQA.exitCode(b.comparison());}
+            case "minimize-workflow"->{
+                allowed(opts,"scenario","policy","baseline","candidate","confirm","signature","trials","seconds","store","out");
+                if(!"owned-test-lab".equals(required(opts,"confirm")))throw new IllegalArgumentException("Explicit owned local test lab confirmation required");
+                Object result=io.causalqa.application.HttpWorkflow.minimize(new EvidenceStore(storePath),ScenarioDocument.read(requiredPath(opts,"scenario")),ScenarioDocument.read(requiredPath(opts,"policy")),ScenarioDocument.read(requiredPath(opts,"baseline")),ScenarioDocument.read(requiredPath(opts,"candidate")),required(opts,"signature"),Math.toIntExact(number(opts,"trials",15)),Duration.ofSeconds(number(opts,"seconds",120)));
+                if(opts.containsKey("out"))writeNew(requiredPath(opts,"out"),Json.at(result,"/workflow"));out.println(Json.canonical(result));return Json.bool(Json.at(result,"/verifiedSignature"))?0:3;
+            }
+            case "workflow"->{
+                allowed(opts,"scenario","policy","baseline","candidate","confirm","store","seconds");
+                if(!"owned-test-lab".equals(required(opts,"confirm")))throw new IllegalArgumentException("Explicit owned local test lab confirmation required");
+                var result=io.causalqa.application.HttpWorkflow.compare(new EvidenceStore(storePath),ScenarioDocument.read(requiredPath(opts,"scenario")),ScenarioDocument.read(requiredPath(opts,"policy")),ScenarioDocument.read(requiredPath(opts,"baseline")),ScenarioDocument.read(requiredPath(opts,"candidate")),Duration.ofSeconds(number(opts,"seconds",90)));
+                show(out,result);return CausalQA.exitCode(result.comparison());
+            }
             case "run"->{allowed(opts,"scenario","policy","variant","mode","store");var s=Compiler.compile(ScenarioDocument.read(requiredPath(opts,"scenario")));var p=Policy.compile(s,ScenarioDocument.read(requiredPath(opts,"policy")));if(s.fixture().equals("recorded"))throw new IllegalArgumentException("Use compare for recorded captures");var b=app.execute(new EvidenceStore(storePath),s,p,FixtureMode.valueOf(opts.getOrDefault("variant","CLEAN")),CausalQA.EnvironmentMode.valueOf(opts.getOrDefault("mode","SEQUENTIAL")),Duration.ofSeconds(90));show(out,b);return CausalQA.exitCode(b.comparison());}
             case "compare"->{allowed(opts,"scenario","policy","baseline","candidate","store");var s=Compiler.compile(ScenarioDocument.read(requiredPath(opts,"scenario")));var p=Policy.compile(s,ScenarioDocument.read(requiredPath(opts,"policy")));Object av=Json.read(requiredPath(opts,"baseline")),bv=Json.read(requiredPath(opts,"candidate"));Run a=s.fixture().equals("recorded")?RecordedCapture.read(s,av):Run.from(av);Run b=s.fixture().equals("recorded")?RecordedCapture.read(s,bv):Run.from(bv);var result=new EvidenceStore(storePath).save(s,p,a,b);show(out,result);return CausalQA.exitCode(result.comparison());}
             case "capture-orderflow-sql"->{allowed(opts,"order-id","version","port","confirm","out");if(!"owned-test-lab".equals(required(opts,"confirm")))throw new IllegalArgumentException("Explicit owned local test lab confirmation required");String version=required(opts,"version");if(!version.matches("[a-f0-9]{40}"))throw new IllegalArgumentException("Invalid declared source revision");UUID orderId=UUID.fromString(required(opts,"order-id"));Path dest=requiredPath(opts,"out");if(Files.exists(dest,LinkOption.NOFOLLOW_LINKS))throw new IllegalArgumentException("Capture output must be new");var readers=PostgresOrderFlow.localReaders(Math.toIntExact(number(opts,"port",15432)),System.getenv("CAUSALQA_ORDERFLOW_READER_PASSWORD"));PostgresOrderFlow.Snapshot snapshot;try{snapshot=PostgresOrderFlow.capture(readers,orderId);}catch(java.sql.SQLException ex){throw new IOException("Native PostgreSQL collection failed: "+ex.getMessage());}var c=PostgresCapture.from(snapshot,version);Files.createDirectory(dest);writeNew(dest.resolve("scenario.json"),c.scenario().source());writeNew(dest.resolve("policy.json"),c.policy().source());writeNew(dest.resolve("run.json"),c.run().json());writeNew(dest.resolve("capture-provenance.json"),c.provenance());out.println(Json.canonical(Json.obj("runId",c.run().runId(),"outcome",c.run().outcome().name(),"stableServices",snapshot.stableServices())));return c.run().outcome()==io.causalqa.core.Model.Outcome.COMPLETE?0:3;}
@@ -44,7 +57,14 @@ public final class Main {
             case "gate"->{allowed(opts,"id","store");var b=new EvidenceStore(storePath).load(required(opts,"id"));show(out,b);return CausalQA.exitCode(b.comparison());}
             case "stability"->{allowed(opts,"ids","store");var ids=Arrays.asList(required(opts,"ids").split(",",-1));if(ids.size()<2||ids.size()>100||new HashSet<>(ids).size()!=ids.size())throw new IllegalArgumentException("Expected 2..100 distinct comparison bundle IDs");var store=new EvidenceStore(storePath);var comparisons=new ArrayList<io.causalqa.classification.ComparisonEngine.Comparison>();for(String id:ids)comparisons.add(store.load(id).comparison());var result=io.causalqa.classification.ComparisonEngine.stability(comparisons);boolean permitted=Set.of(io.causalqa.classification.ComparisonEngine.Status.PASS,io.causalqa.classification.ComparisonEngine.Status.EXPECTED_CHANGE).contains(result.status());out.println(Json.canonical(Json.obj("stability",result.json(),"releaseAllowed",permitted,"ids",ids)));return permitted?0:switch(result.status()){case REGRESSION->2;case INFRA_ERROR->4;default->3;};}
             case "history"->{allowed(opts,"store");out.println(Json.canonical(new EvidenceStore(storePath).history()));return 0;}
-            case "serve"->{allowed(opts,"port","store");try(LocalServer server=new LocalServer(storePath,Math.toIntExact(number(opts,"port",18780)))){out.println("CausalQA: "+server.origin());out.flush();Runtime.getRuntime().addShutdownHook(new Thread(server::close));new CountDownLatch(1).await();}return 0;}
+            case "health"->{
+                allowed(opts,"port");int port=Math.toIntExact(number(opts,"port",18780));if(port<1||port>65535)throw new IllegalArgumentException("Invalid local health port");
+                try(var client=java.net.http.HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(2)).proxy(java.net.ProxySelector.of(null)).build()){
+                    var request=java.net.http.HttpRequest.newBuilder(java.net.URI.create("http://127.0.0.1:"+port+"/api/metadata")).timeout(Duration.ofSeconds(2)).GET().build();var reply=client.send(request,java.net.http.HttpResponse.BodyHandlers.ofInputStream());
+                    try(var input=reply.body()){byte[] bytes=input.readNBytes(65537);if(reply.statusCode()!=200||bytes.length>65536)throw new IOException("Local workspace is not ready");var data=Json.map(Json.parse(bytes));Json.list(Json.need(data,"fixtures"));Json.list(Json.need(data,"variants"));}
+                }out.println("CausalQA workspace ready");return 0;
+            }
+            case "serve"->{allowed(opts,"port","store","container");if(opts.containsKey("container")&&!"owned-local-lab".equals(opts.get("container")))throw new IllegalArgumentException("Explicit owned-local-lab container mode required");try(LocalServer server=new LocalServer(storePath,Math.toIntExact(number(opts,"port",18780)),opts.containsKey("container"))){out.println("CausalQA: "+server.origin());out.flush();Runtime.getRuntime().addShutdownHook(new Thread(server::close));new CountDownLatch(1).await();}return 0;}
             default->throw new IllegalArgumentException("Unknown command: "+command);
         }
     }catch(IllegalArgumentException|ArithmeticException e){err.println("Invalid input: "+e.getMessage());return 3;}catch(InterruptedException e){Thread.currentThread().interrupt();err.println("Interrupted");return 4;}catch(java.sql.SQLException|IOException|RuntimeException e){err.println("Execution or evidence error: "+e.getMessage());return 4;}}
@@ -58,9 +78,12 @@ public final class Main {
     private static String help(){return """
       CausalQA — deterministic comparison of owned synthetic backend fixtures and recorded observations
       init     [--fixture orders|subscriptions] [--journey standard|lifecycle] [--seed 42] [--out new-directory]
+      import-openapi --contract OpenAPI-3.1-JSON-or-YAML --operation operationId --out schema.json [--status 200]
       validate --scenario JSON-or-YAML --policy JSON-or-YAML
       demo     [--fixture orders|subscriptions] [--journey standard|lifecycle] [--variant REFUND_SHORT] [--mode SEQUENTIAL|PARALLEL] [--store dir]
       run      --scenario file --policy file [--variant CLEAN] [--mode SEQUENTIAL|PARALLEL] [--store dir]
+      minimize-workflow --scenario workflow-v2.json --policy file --baseline environment.json --candidate environment.json --confirm owned-test-lab --signature signature [--out reduced.json] [--trials 15] [--seconds 120] [--store dir]
+      workflow --scenario workflow-v2.json --policy file --baseline environment.json --candidate environment.json --confirm owned-test-lab [--seconds 90] [--store dir]
       compare  --scenario file --policy file --baseline file --candidate file [--store dir]
       capture-orderflow-sql --order-id uuid --version commit --confirm owned-test-lab --out new-directory [--port 15432]
       capture-orderflow-native --order-id uuid --correlation-id uuid --version commit --confirm owned-test-lab --out new-directory [--port 15432] [--kafka-port 19092] [--grpc-port 19090] [--sku SKU-1]
@@ -72,7 +95,8 @@ public final class Main {
       gate     --id bundle [--store dir]
       stability --ids bundle1,bundle2[,bundle3] [--store dir]
       history  [--store dir]
-      serve    [--port 18780] [--store dir]
+      health   [--port 18780]
+      serve    [--port 18780] [--store dir] [--container owned-local-lab]
       Exit codes: 0 permitted/success, 2 confirmed regression, 3 incomplete/blocked/invalid, 4 infrastructure/evidence error.
       Live replay supports bundled isolated fixture JVMs and the fixed authorized OrderFlow cancellation journey. SQL capture reads fixed local OrderFlow projections with an explicit reader credential. Recorded imports never connect to their sources.
       """;}

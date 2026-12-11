@@ -68,6 +68,8 @@ def pack(out, commit, jar):
     shutil.copyfile(jar, stage / "causalqa.jar")
     for name in (*LAUNCHERS, "LICENSE", "README.md", "README_RU.md", "CHANGELOG.md", "SECURITY.md"):
         shutil.copyfile(ROOT / name, stage / name)
+    shutil.copytree(ROOT / "infrastructure",stage / "infrastructure")
+    shutil.copyfile(ROOT / "compose.yaml",stage / "compose.yaml")
     (stage / "docs").mkdir()
     shutil.copyfile(ROOT / "docs/guide.md", stage / "docs/guide.md")
     shutil.copytree(ROOT / "examples", stage / "examples")

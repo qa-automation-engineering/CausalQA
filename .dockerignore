@@ -1,0 +1,6 @@
+.git
+**/node_modules
+verification-runs
+build
+**/target/*
+!causalqa-cli/target/causalqa-cli-1.0.0.jar

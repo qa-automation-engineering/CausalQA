@@ -19,6 +19,13 @@ class ProjectStoreTest {
         assertEquals(1,reopened.list().size());
     }
 
+    @Test void persistsUserDefinedHttpWorkflow()throws Exception{
+        Object workflow=io.causalqa.core.Json.obj("schemaVersion",2,"name","saved-http","seed",42,"steps",java.util.List.of(io.causalqa.core.Json.obj("id","read","component","orders","depends",java.util.List.of(),"method","GET","path","/orders")));
+        Object policy=io.causalqa.core.Json.obj("schemaVersion",1,"normalization",java.util.Map.of(),"invariants",java.util.List.of());
+        var store=new ProjectStore(directory);var saved=store.save("HTTP application",workflow,policy);
+        var reopened=new ProjectStore(directory);assertEquals(saved,reopened.load((String)saved.get("id")));assertEquals("user-http",io.causalqa.core.Json.at(reopened.list().getFirst(),"/fixture"));
+    }
+
     @Test void detectsCorruptedStoredContent() throws Exception {
         var plan=DemoPlans.choose("orders",42L,"standard");
         var store=new ProjectStore(directory);

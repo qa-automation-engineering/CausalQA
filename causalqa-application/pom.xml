@@ -3,6 +3,7 @@
   <parent><groupId>io.causalqa</groupId><artifactId>causalqa-parent</artifactId><version>0.1.0-SNAPSHOT</version></parent>
   <artifactId>causalqa-application</artifactId>
   <dependencies>
+    <dependency><groupId>io.causalqa</groupId><artifactId>causalqa-observation</artifactId><version>${project.version}</version></dependency>
     <dependency><groupId>io.causalqa</groupId><artifactId>causalqa-core</artifactId><version>${project.version}</version></dependency>
     <dependency><groupId>io.causalqa</groupId><artifactId>causalqa-scenario</artifactId><version>${project.version}</version></dependency>
     <dependency><groupId>io.causalqa</groupId><artifactId>causalqa-classification</artifactId><version>${project.version}</version></dependency>

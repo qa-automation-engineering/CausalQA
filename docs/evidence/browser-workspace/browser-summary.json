@@ -1,0 +1,27 @@
+{
+  "status": "PASS",
+  "browserVersion": "158.0.8127.108",
+  "checks": [
+    "initial-workspace",
+    "clean-comparison",
+    "financial-regression",
+    "export-json",
+    "export-csv",
+    "export-junit",
+    "export-html",
+    "causal-graph",
+    "reproduced-minimization",
+    "scenario-validation",
+    "save-and-reload-project",
+    "distributed-subscription-lifecycle",
+    "persisted-history",
+    "mobile-layout",
+    "no-browser-exceptions"
+  ],
+  "jarSha256": "9e7aa2b9f10ffdcbd818c750a1682cec0d65b1c460dc277bac4c9b05fa54c62c",
+  "screenshots": {
+    "regression-desktop.png": "960216bb38694d16b0a5d5d38fbe646ebdf5b1d665d7192c4abeb3a62c931d73",
+    "workspace-mobile.png": "66d26e997870cd66dfb1009fd8539ab8c64fad01636fb1bb63dc01fa659dc422"
+  },
+  "scope": "Real browser, local packaged CausalQA workspace, synthetic owned environments"
+}

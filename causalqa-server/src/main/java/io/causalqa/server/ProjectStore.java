@@ -15,6 +15,9 @@ public final class ProjectStore {
         this.root=root.toAbsolutePath().normalize();Files.createDirectories(this.root);
         if(Files.isSymbolicLink(this.root))throw new IOException("Project directory cannot be a symbolic link");
     }
+    private static io.causalqa.scenario.Scenario compile(Object source){
+        return Json.equal(Json.at(source,"/schemaVersion"),2)?io.causalqa.application.HttpWorkflow.compile(source).scenario():Compiler.compile(source);
+    }
     private static String label(Object value){
         String name=Json.str(value).strip();
         if(name.isEmpty()||name.length()>80||name.codePoints().anyMatch(Character::isISOControl))
@@ -27,8 +30,8 @@ public final class ProjectStore {
     }
     public Map<String,Object> save(Object name,Object scenario,Object policy)throws IOException{
         String title=label(name);
-        var s=Compiler.compile(scenario);var p=Policy.compile(s,policy);String id=UUID.randomUUID().toString();
-        var data=Json.obj("schemaVersion",1,"id",id,"name",title,"scenario",s.source(),"policy",p.source(),
+        var s=compile(scenario);var p=Policy.compile(s,policy);String id=UUID.randomUUID().toString();
+        var data=Json.obj("schemaVersion",1,"id",id,"name",title,"scenario",Json.freeze(scenario),"policy",p.source(),
                 "scenarioDigest",s.digest(),"policyDigest",p.digest());
         Path tmp=Files.createTempFile(root,".project-",".tmp");
         try{
@@ -46,7 +49,7 @@ public final class ProjectStore {
         var data=Json.map(Json.read(file));
         Json.keys(data,Set.of("schemaVersion","id","name","scenario","policy","scenarioDigest","policyDigest"));
         if(Json.integer(Json.need(data,"schemaVersion"))!=1||!id.equals(data.get("id")))throw new IOException("Project identity mismatch");
-        label(Json.need(data,"name"));var s=Compiler.compile(Json.need(data,"scenario"));var p=Policy.compile(s,Json.need(data,"policy"));
+        label(Json.need(data,"name"));var s=compile(Json.need(data,"scenario"));var p=Policy.compile(s,Json.need(data,"policy"));
         if(!s.digest().equals(data.get("scenarioDigest"))||!p.digest().equals(data.get("policyDigest")))throw new IOException("Project content does not match stored digests");
         return data;
     }
@@ -56,7 +59,7 @@ public final class ProjectStore {
             List<Object> results=new ArrayList<>();
             for(Path file:entries){
                 String id=file.getFileName().toString().substring(0,36);
-                try{var data=load(id);results.add(Json.obj("id",id,"name",data.get("name"),"fixture",Json.at(data,"/scenario/fixture"),"valid",true));}
+                try{var data=load(id);results.add(Json.obj("id",id,"name",data.get("name"),"fixture",Json.equal(Json.at(data,"/scenario/schemaVersion"),2)?"user-http":Json.at(data,"/scenario/fixture"),"valid",true));}
                 catch(IOException|RuntimeException ex){results.add(Json.obj("id",id,"name","Unreadable project","valid",false));}
             }
             return List.copyOf(results);
