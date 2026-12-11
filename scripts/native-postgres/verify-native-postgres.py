@@ -9,7 +9,11 @@ p.add_argument('--collector',type=Path,required=True)
 p.add_argument('--test-source',type=Path,required=True)
 p.add_argument('--orderflow-source',type=Path,required=True)
 p.add_argument('--out',type=Path,required=True)
+p.add_argument('--native-jar',type=Path)
+p.add_argument('--native-test-source',type=Path)
+p.add_argument('--kafka-port',type=int)
 a=p.parse_args()
+if any(x is not None for x in (a.native_jar,a.native_test_source,a.kafka_port)) and not all(x is not None for x in (a.native_jar,a.native_test_source,a.kafka_port)):p.error('Native transport options must be supplied together')
 out=a.out.resolve();out.mkdir(parents=True,exist_ok=False)
 commit='34e256f0830dfabd531586fa3ba5e1fe5c1ced03'
 def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
@@ -67,6 +71,10 @@ try:
     r=call([java('java'),'-Xmx128m','-cp',os.pathsep.join([str(classes),str(a.jdbc_jar)]),'io.causalqa.verification.NativePgVerification',port,*ids],capture_output=True,env=env)
     result=json.loads(r.stdout);assert result['status']=='PASS'
     result.update({'collectorSha256':sha(a.collector),'testSourceSha256':sha(a.test_source),'jdbcJarSha256':sha(a.jdbc_jar),'orderflowCommit':commit,'migrationSha256':migrations,'scope':'Live PostgreSQL transport and exact OrderFlow migrations with two independently seeded synthetic aggregate records; not a replay of the full OrderFlow application.'})
+    if a.native_jar is not None:
+        call([java('javac'),'--release','21','-encoding','UTF-8','-Xlint:all','-Werror','-cp',a.native_jar,'-d',classes,a.native_test_source],capture_output=True)
+        native=call([java('java'),'-Xmx384m','-cp',os.pathsep.join([str(classes),str(a.native_jar)]),'io.causalqa.verification.NativeTransportVerification',a.kafka_port,port,*ids,out/'native-transports'],capture_output=True,env=env)
+        print(native.stdout,flush=True)
     ok=True
 finally:
     if data.exists():

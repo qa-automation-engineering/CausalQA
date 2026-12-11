@@ -53,11 +53,11 @@ def build():
         deps=[d.find('m:artifactId',NS).text for d in tree.findall('m:dependencies/m:dependency',NS) if d.find('m:groupId',NS).text=='io.causalqa']
         if not set(deps)<=built.keys():raise RuntimeError('Unbuilt dependency for '+name)
         dest=BUILD/'modules'/name
-        files=sorted((module/'src/main/java').rglob('*.java'))
+        files=sorted(p for p in (module/'src/main/java').rglob('*.java') if 'nativeapi' not in p.parts)
         if not files:raise RuntimeError('Empty Java module: '+name)
         compile_sources(files,dest,[built[d] for d in built])
         resources=module/'src/main/resources'
-        if resources.exists():shutil.copytree(resources,dest,dirs_exist_ok=True)
+        if resources.exists():shutil.copytree(resources,dest,dirs_exist_ok=True,ignore=shutil.ignore_patterns('io.causalqa.observation.NativeTransport'))
         built[name]=dest
         for f in dest.rglob('*'):
             if not f.is_file():continue
@@ -68,7 +68,7 @@ def build():
         print('COMPILED',name,flush=True)
     jar=BUILD/'causalqa.jar'
     call([tool('jar'),'--create','--file',jar,'--main-class','io.causalqa.cli.Main','-C',classes,'.'])
-    tests=[p for p in (ROOT/'causalqa-cli/src/test/java').rglob('*.java') if p.name!='MavenVerificationTest.java']
+    tests=[p for p in (ROOT/'causalqa-cli/src/test/java').rglob('*.java') if p.name!='MavenVerificationTest.java' and 'nativeapi' not in p.parts]
     compile_sources(sorted(tests),BUILD/'test-classes',[jar])
     (BUILD/'source-fingerprint.txt').write_text(fingerprint()+'\n')
     (BUILD/'build.json').write_text(json.dumps({'compiler':version.strip(),'modules':records,'sourceFingerprint':fingerprint(),'jarSha256':hashlib.sha256(jar.read_bytes()).hexdigest()},indent=2)+'\n')
