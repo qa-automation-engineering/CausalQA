@@ -1,0 +1,4 @@
+{
+  "status": "NOT_EXECUTED",
+  "reason": "Browser environment denied navigation to loopback with ERR_BLOCKED_BY_ADMINISTRATOR. Actual Java HTTP-server/API test passed in each full run. Visual browser acceptance is not established."
+}

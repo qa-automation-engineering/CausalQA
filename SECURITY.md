@@ -1,0 +1,3 @@
+# Security and deployment scope
+
+CausalQA is a local engineering laboratory. Live scenarios use a fixed finite set of logical operations on owned, loopback-only fixtures. Imported observations are data, not executable scripts or network destinations. The web server binds to 127.0.0.1 and state-changing requests require its session confirmation. Do not expose it directly to the Internet. Imported observations must be sanitized by their provider; the tool cannot prove external capture authenticity. File digests check consistency, not author identity. Do not include real credentials, payment data or personal data in reports.

@@ -1,0 +1,238 @@
+{
+  "project": "CausalQA",
+  "version": "0.1.0-development",
+  "scope": "Bundled isolated synthetic HTTP systems and normalized offline observations",
+  "sourceFingerprint": "0ffb6c185c959a60037b2cdec2710f4c772ea6adcb70ed7dd31f5fa950590731",
+  "jarSha256": "939b53e7231ac4551b86ab8b02888cd0f4e8211add58c1d3495c6fc9949ac92d",
+  "compiler": "javac 21.0.12.1",
+  "modules": 16,
+  "uniqueChecks": 493,
+  "totalExecutions": 1479,
+  "passed": 1479,
+  "failed": 0,
+  "skipped": 0,
+  "runs": [
+    {
+      "run": 1,
+      "executed": 493,
+      "passed": 493,
+      "failed": 0,
+      "skipped": 0,
+      "durationMs": 34932,
+      "liveChecks": 50,
+      "defectsDetected": 30,
+      "liveAllowed": 12,
+      "offlineAllowed": 18,
+      "resultsSha256": "79f2f9cf5e3a3e865dd29801da011f76a33b79cee407c04fefa7e096f738bfb0"
+    },
+    {
+      "run": 2,
+      "executed": 493,
+      "passed": 493,
+      "failed": 0,
+      "skipped": 0,
+      "durationMs": 35425,
+      "liveChecks": 50,
+      "defectsDetected": 30,
+      "liveAllowed": 12,
+      "offlineAllowed": 18,
+      "resultsSha256": "aa385dae555b1cf0a7e39a8fe6bbaf7f4b572b5f90c656dfb10c463d20c8fbe0"
+    },
+    {
+      "run": 3,
+      "executed": 493,
+      "passed": 493,
+      "failed": 0,
+      "skipped": 0,
+      "durationMs": 38329,
+      "liveChecks": 50,
+      "defectsDetected": 30,
+      "liveAllowed": 12,
+      "offlineAllowed": 18,
+      "resultsSha256": "50f768ebe7d727052b6275a440030c2112ead8c29c2e2ac43ee7174840d5c50a"
+    }
+  ],
+  "categories": {
+    "causal-graph": 40,
+    "classification": 44,
+    "evidence-cli": 43,
+    "invariants": 56,
+    "json-model": 57,
+    "live-fixtures": 49,
+    "minimization": 37,
+    "permitted-offline": 18,
+    "scenario-compiler": 59,
+    "semantic-diff": 85,
+    "web-api": 5
+  },
+  "controlledDefects": {
+    "detected": 30,
+    "total": 30,
+    "scope": "Live owned synthetic HTTP fixtures"
+  },
+  "permittedControls": {
+    "livePassed": 12,
+    "offlinePassed": 18,
+    "total": 30
+  },
+  "minimization": {
+    "originalSteps": 20,
+    "reducedSteps": 11,
+    "freshReproduction": true,
+    "signature": "invariant|compensated-money",
+    "trials": 2
+  },
+  "benchmarks": [
+    {
+      "algorithm": "keyed semantic comparison",
+      "maxHeapBytes": 1073741824,
+      "p50Ms": 4.82342,
+      "p95Ms": 5.826749,
+      "records": 1000,
+      "repetitions": 5,
+      "samplesMs": [
+        5.826749,
+        4.82342,
+        4.853856,
+        4.253703,
+        3.911307
+      ],
+      "usedHeapAfterSamplesBytes": [
+        4794528,
+        6507904,
+        8161872,
+        9653592,
+        11307600
+      ],
+      "warmup": 2
+    },
+    {
+      "algorithm": "causal frontier",
+      "maxHeapBytes": 1073741824,
+      "p50Ms": 3.059264,
+      "p95Ms": 8.477139,
+      "records": 1000,
+      "repetitions": 5,
+      "samplesMs": [
+        3.79343,
+        3.059264,
+        2.215875,
+        8.477139,
+        2.683299
+      ],
+      "usedHeapAfterSamplesBytes": [
+        13183144,
+        13847928,
+        14245344,
+        14910112,
+        15501880
+      ],
+      "warmup": 2
+    },
+    {
+      "algorithm": "keyed semantic comparison",
+      "maxHeapBytes": 1073741824,
+      "p50Ms": 47.503389,
+      "p95Ms": 154.380903,
+      "records": 10000,
+      "repetitions": 5,
+      "samplesMs": [
+        45.744841,
+        154.380903,
+        62.330414,
+        47.503389,
+        21.532179
+      ],
+      "usedHeapAfterSamplesBytes": [
+        24895592,
+        39575656,
+        54255720,
+        68935784,
+        83615848
+      ],
+      "warmup": 2
+    },
+    {
+      "algorithm": "causal frontier",
+      "maxHeapBytes": 1073741824,
+      "p50Ms": 12.903581,
+      "p95Ms": 25.31389,
+      "records": 10000,
+      "repetitions": 5,
+      "samplesMs": [
+        25.31389,
+        11.769664,
+        14.223899,
+        12.903581,
+        7.540039
+      ],
+      "usedHeapAfterSamplesBytes": [
+        99392496,
+        105111656,
+        110450552,
+        16313288,
+        21732216
+      ],
+      "warmup": 2
+    },
+    {
+      "algorithm": "keyed semantic comparison",
+      "maxHeapBytes": 1073741824,
+      "p50Ms": 206.705597,
+      "p95Ms": 422.220624,
+      "records": 100000,
+      "repetitions": 5,
+      "samplesMs": [
+        219.482438,
+        422.220624,
+        206.705597,
+        205.035684,
+        180.063678
+      ],
+      "usedHeapAfterSamplesBytes": [
+        209241872,
+        356042512,
+        188684872,
+        336009800,
+        165201680
+      ],
+      "warmup": 2
+    },
+    {
+      "algorithm": "causal frontier",
+      "maxHeapBytes": 1073741824,
+      "p50Ms": 104.464152,
+      "p95Ms": 172.55422,
+      "records": 100000,
+      "repetitions": 5,
+      "samplesMs": [
+        98.139662,
+        98.412173,
+        104.464152,
+        172.55422,
+        153.675565
+      ],
+      "usedHeapAfterSamplesBytes": [
+        339576752,
+        396199856,
+        453222976,
+        509446064,
+        344819632
+      ],
+      "warmup": 2
+    }
+  ],
+  "browser": {
+    "status": "NOT_EXECUTED",
+    "reason": "Browser environment denied navigation to loopback with ERR_BLOCKED_BY_ADMINISTRATOR. Actual Java HTTP-server/API test passed in each full run. Visual browser acceptance is not established."
+  },
+  "implementedScopeRegression": "PASS",
+  "originalSpecification1_0": "INCOMPLETE",
+  "remaining": [
+    "Full existing OrderFlow and separately deployed SubscriptionFlow integration",
+    "Native PostgreSQL, Kafka, gRPC and OpenTelemetry collectors and integration tests",
+    "Complete original DSL, Spring Boot/React application and category-specific test minimums",
+    "Measured JaCoCo coverage, dependency-resolved Maven verification, official Maven Wrapper, Docker packaging, hosted CI/Jenkins",
+    "Engineer-time experiment, public GitHub repository, Pages and v1.0.0 publication"
+  ]
+}

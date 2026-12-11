@@ -1,0 +1,516 @@
+[
+  {
+    "test": "live-fixtures/D01-TOTAL_LOST_UNIT",
+    "candidate": "TOTAL_LOST_UNIT",
+    "fixture": "orders",
+    "status": "REGRESSION",
+    "signatures": [
+      "create:http|VALUE|/body/total",
+      "earlyCancel:http|VALUE|/body/total",
+      "earlyCreate:http|VALUE|/body/total",
+      "earlySnapshot:aggregate|VALUE|/total",
+      "initialView:http|VALUE|/body/total",
+      "invariant|create-total",
+      "reserved:aggregate|VALUE|/total"
+    ]
+  },
+  {
+    "test": "live-fixtures/D02-ADJUST_STALE_TOTAL",
+    "candidate": "ADJUST_STALE_TOTAL",
+    "fixture": "orders",
+    "status": "REGRESSION",
+    "signatures": [
+      "active:aggregate|VALUE|/total",
+      "active:ledger|VALUE|/captured",
+      "adjust:http|VALUE|/body/total",
+      "adjusted:aggregate|VALUE|/total",
+      "cancel:http|VALUE|/body/total",
+      "cancelAgain:http|VALUE|/body/total",
+      "cancelled:aggregate|VALUE|/total",
+      "cancelled:ledger|VALUE|/captured",
+      "cancelled:ledger|VALUE|/refunded",
+      "confirm:http|VALUE|/body/total",
+      "confirmAgain:http|VALUE|/body/total",
+      "invariant|adjust-total",
+      "lateConfirm:http|VALUE|/body/total",
+      "repeatCapture:aggregate|VALUE|/total",
+      "repeatCapture:ledger|VALUE|/captured",
+      "repeatRefund:aggregate|VALUE|/total",
+      "repeatRefund:ledger|VALUE|/captured",
+      "repeatRefund:ledger|VALUE|/refunded",
+      "view:http|VALUE|/body/total"
+    ]
+  },
+  {
+    "test": "live-fixtures/D03-CAPTURE_SHORT",
+    "candidate": "CAPTURE_SHORT",
+    "fixture": "orders",
+    "status": "REGRESSION",
+    "signatures": [
+      "active:ledger|VALUE|/captured",
+      "cancelled:ledger|VALUE|/captured",
+      "cancelled:ledger|VALUE|/refunded",
+      "invariant|captured-total",
+      "repeatCapture:ledger|VALUE|/captured",
+      "repeatRefund:ledger|VALUE|/captured",
+      "repeatRefund:ledger|VALUE|/refunded"
+    ]
+  },
+  {
+    "test": "live-fixtures/D04-REFUND_SHORT",
+    "candidate": "REFUND_SHORT",
+    "fixture": "orders",
+    "status": "REGRESSION",
+    "signatures": [
+      "cancelled:ledger|VALUE|/refunded",
+      "invariant|compensated-money",
+      "repeatRefund:ledger|VALUE|/refunded"
+    ]
+  },
+  {
+    "test": "live-fixtures/D05-REFUND_OVER",
+    "candidate": "REFUND_OVER",
+    "fixture": "orders",
+    "status": "REGRESSION",
+    "signatures": [
+      "cancelled:ledger|VALUE|/refunded",
+      "invariant|compensated-money",
+      "invariant|no-negative-net",
+      "repeatRefund:ledger|VALUE|/refunded"
+    ]
+  },
+  {
+    "test": "live-fixtures/D06-RENEW_SHORT",
+    "candidate": "RENEW_SHORT",
+    "fixture": "subscriptions",
+    "status": "REGRESSION",
+    "signatures": [
+      "cancelled:ledger|VALUE|/captured",
+      "cancelled:ledger|VALUE|/refunded",
+      "invariant|renewed-charge",
+      "renewed:ledger|VALUE|/captured",
+      "repeatRefund:ledger|VALUE|/captured",
+      "repeatRefund:ledger|VALUE|/refunded",
+      "repeatRenew:ledger|VALUE|/captured"
+    ]
+  },
+  {
+    "test": "live-fixtures/D07-CONFIRM_STATE",
+    "candidate": "CONFIRM_STATE",
+    "fixture": "orders",
+    "status": "REGRESSION",
+    "signatures": [
+      "active:aggregate|VALUE|/state",
+      "cancelled:ledger|VALUE|/captureCount",
+      "cancelled:ledger|VALUE|/captured",
+      "cancelled:ledger|VALUE|/refundCount",
+      "cancelled:ledger|VALUE|/refunded",
+      "cancelled:notification|ADDED|/types/2",
+      "cancelled:notification|LENGTH|/types",
+      "cancelled:notification|VALUE|/sent",
+      "cancelled:notification|VALUE|/types/1",
+      "confirm:http|VALUE|/body/state",
+      "confirmAgain:http|VALUE|/body/state",
+      "events:events|ADDED|/6",
+      "events:events|LENGTH|",
+      "events:events|VALUE|/4",
+      "events:events|VALUE|/5",
+      "events:http|ADDED|/body/types/6",
+      "events:http|LENGTH|/body/types",
+      "events:http|VALUE|/body/types/4",
+      "events:http|VALUE|/body/types/5",
+      "invariant|capture-once",
+      "invariant|compensated-money",
+      "invariant|confirm-state",
+      "invariant|refund-before-cancel",
+      "invariant|refund-once",
+      "invariant|unique-notifications",
+      "repeatCapture:aggregate|VALUE|/state",
+      "repeatCapture:ledger|VALUE|/captureCount",
+      "repeatCapture:ledger|VALUE|/captured",
+      "repeatCapture:notification|ADDED|/types/1",
+      "repeatCapture:notification|LENGTH|/types",
+      "repeatCapture:notification|VALUE|/sent",
+      "repeatRefund:ledger|VALUE|/captureCount",
+      "repeatRefund:ledger|VALUE|/captured",
+      "repeatRefund:ledger|VALUE|/refundCount",
+      "repeatRefund:ledger|VALUE|/refunded",
+      "repeatRefund:notification|ADDED|/types/2",
+      "repeatRefund:notification|LENGTH|/types",
+      "repeatRefund:notification|VALUE|/sent",
+      "repeatRefund:notification|VALUE|/types/1"
+    ]
+  },
+  {
+    "test": "live-fixtures/D08-CANCEL_STATE",
+    "candidate": "CANCEL_STATE",
+    "fixture": "orders",
+    "status": "REGRESSION",
+    "signatures": [
+      "cancel:http|VALUE|/body/state",
+      "cancelAgain:http|VALUE|/body/state",
+      "cancelled:aggregate|VALUE|/state",
+      "earlyCancel:http|VALUE|/body/state",
+      "earlySnapshot:aggregate|VALUE|/state",
+      "events:events|ADDED|/6",
+      "events:events|ADDED|/7",
+      "events:events|LENGTH|",
+      "events:http|ADDED|/body/types/6",
+      "events:http|ADDED|/body/types/7",
+      "events:http|LENGTH|/body/types",
+      "invariant|cancel-state",
+      "invariant|early-state",
+      "invariant|late-confirm-no-reopen",
+      "invariant|refund-once",
+      "lateConfirm:http|VALUE|/body/state",
+      "repeatRefund:aggregate|VALUE|/state",
+      "repeatRefund:ledger|VALUE|/refundCount",
+      "repeatRefund:notification|ADDED|/types/2",
+      "repeatRefund:notification|LENGTH|/types",
+      "repeatRefund:notification|VALUE|/sent",
+      "view:http|VALUE|/body/state"
+    ]
+  },
+  {
+    "test": "live-fixtures/D09-REOPEN_CANCELLED",
+    "candidate": "REOPEN_CANCELLED",
+    "fixture": "orders",
+    "status": "REGRESSION",
+    "signatures": [
+      "invariant|late-confirm-no-reopen",
+      "lateConfirm:http|VALUE|/body/state",
+      "view:http|VALUE|/body/state"
+    ]
+  },
+  {
+    "test": "live-fixtures/D10-CANCEL_CREATED_STATE",
+    "candidate": "CANCEL_CREATED_STATE",
+    "fixture": "orders",
+    "status": "REGRESSION",
+    "signatures": [
+      "earlyCancel:http|VALUE|/body/state",
+      "earlySnapshot:aggregate|VALUE|/state",
+      "invariant|early-state"
+    ]
+  },
+  {
+    "test": "live-fixtures/D11-RENEW_STATE",
+    "candidate": "RENEW_STATE",
+    "fixture": "subscriptions",
+    "status": "REGRESSION",
+    "signatures": [
+      "invariant|renewed-active",
+      "renew:http|VALUE|/body/state",
+      "renewAgain:http|ADDED|/body/error",
+      "renewAgain:http|INVALID_RULE|/body/id",
+      "renewAgain:http|MISSING|/body/fixture",
+      "renewAgain:http|MISSING|/body/period",
+      "renewAgain:http|MISSING|/body/price",
+      "renewAgain:http|MISSING|/body/state",
+      "renewAgain:http|MISSING|/body/total",
+      "renewAgain:http|MISSING|/body/units",
+      "renewAgain:http|VALUE|/status",
+      "renewed:aggregate|VALUE|/state"
+    ]
+  },
+  {
+    "test": "live-fixtures/D12-RESERVE_SHORT",
+    "candidate": "RESERVE_SHORT",
+    "fixture": "orders",
+    "status": "REGRESSION",
+    "signatures": [
+      "invariant|reserve-quantity",
+      "reserved:resource|VALUE|/held"
+    ]
+  },
+  {
+    "test": "live-fixtures/D13-ADJUST_RESOURCE",
+    "candidate": "ADJUST_RESOURCE",
+    "fixture": "orders",
+    "status": "REGRESSION",
+    "signatures": [
+      "active:resource|VALUE|/active",
+      "adjusted:resource|VALUE|/held",
+      "invariant|active-resource",
+      "invariant|adjust-reservation",
+      "repeatCapture:resource|VALUE|/active"
+    ]
+  },
+  {
+    "test": "live-fixtures/D14-ACTIVATE_SHORT",
+    "candidate": "ACTIVATE_SHORT",
+    "fixture": "orders",
+    "status": "REGRESSION",
+    "signatures": [
+      "active:resource|VALUE|/active",
+      "invariant|active-resource",
+      "repeatCapture:resource|VALUE|/active"
+    ]
+  },
+  {
+    "test": "live-fixtures/D15-SNAPSHOT_STALE",
+    "candidate": "SNAPSHOT_STALE",
+    "fixture": "orders",
+    "status": "REGRESSION",
+    "signatures": [
+      "active:aggregate|VALUE|/units",
+      "adjusted:aggregate|VALUE|/units",
+      "cancelled:aggregate|VALUE|/units",
+      "earlySnapshot:aggregate|VALUE|/units",
+      "invariant|active-resource",
+      "invariant|adjust-reservation",
+      "invariant|adjust-total",
+      "invariant|reserve-quantity",
+      "repeatCapture:aggregate|VALUE|/units",
+      "repeatRefund:aggregate|VALUE|/units",
+      "reserved:aggregate|VALUE|/units"
+    ]
+  },
+  {
+    "test": "live-fixtures/D16-ENTITLEMENT_PERIOD",
+    "candidate": "ENTITLEMENT_PERIOD",
+    "fixture": "subscriptions",
+    "status": "REGRESSION",
+    "signatures": [
+      "cancelled:resource|VALUE|/period",
+      "invariant|renewed-period",
+      "renewed:resource|VALUE|/period",
+      "repeatRefund:resource|VALUE|/period",
+      "repeatRenew:resource|VALUE|/period"
+    ]
+  },
+  {
+    "test": "live-fixtures/D17-DUP_CAPTURE",
+    "candidate": "DUP_CAPTURE",
+    "fixture": "orders",
+    "status": "REGRESSION",
+    "signatures": [
+      "cancelled:ledger|VALUE|/captureCount",
+      "cancelled:ledger|VALUE|/captured",
+      "cancelled:ledger|VALUE|/refunded",
+      "invariant|capture-once",
+      "repeatCapture:ledger|VALUE|/captureCount",
+      "repeatCapture:ledger|VALUE|/captured",
+      "repeatRefund:ledger|VALUE|/captureCount",
+      "repeatRefund:ledger|VALUE|/captured",
+      "repeatRefund:ledger|VALUE|/refunded"
+    ]
+  },
+  {
+    "test": "live-fixtures/D18-DUP_REFUND",
+    "candidate": "DUP_REFUND",
+    "fixture": "orders",
+    "status": "REGRESSION",
+    "signatures": [
+      "invariant|no-negative-net",
+      "invariant|refund-once",
+      "repeatRefund:ledger|VALUE|/refundCount",
+      "repeatRefund:ledger|VALUE|/refunded"
+    ]
+  },
+  {
+    "test": "live-fixtures/D19-DUP_NOTIFICATION",
+    "candidate": "DUP_NOTIFICATION",
+    "fixture": "orders",
+    "status": "REGRESSION",
+    "signatures": [
+      "active:notification|ADDED|/types/1",
+      "active:notification|LENGTH|/types",
+      "active:notification|VALUE|/sent",
+      "cancelled:notification|ADDED|/types/2",
+      "cancelled:notification|LENGTH|/types",
+      "cancelled:notification|VALUE|/sent",
+      "cancelled:notification|VALUE|/types/1",
+      "invariant|confirm-notification",
+      "invariant|unique-notifications",
+      "repeatCapture:notification|ADDED|/types/1",
+      "repeatCapture:notification|LENGTH|/types",
+      "repeatCapture:notification|VALUE|/sent",
+      "repeatRefund:notification|ADDED|/types/2",
+      "repeatRefund:notification|LENGTH|/types",
+      "repeatRefund:notification|VALUE|/sent",
+      "repeatRefund:notification|VALUE|/types/1"
+    ]
+  },
+  {
+    "test": "live-fixtures/D20-DUP_RENEW",
+    "candidate": "DUP_RENEW",
+    "fixture": "subscriptions",
+    "status": "REGRESSION",
+    "signatures": [
+      "cancel:http|VALUE|/body/period",
+      "cancelAgain:http|VALUE|/body/period",
+      "cancelled:aggregate|VALUE|/period",
+      "cancelled:ledger|VALUE|/captureCount",
+      "cancelled:ledger|VALUE|/captured",
+      "cancelled:ledger|VALUE|/refunded",
+      "cancelled:notification|ADDED|/types/3",
+      "cancelled:notification|LENGTH|/types",
+      "cancelled:notification|VALUE|/sent",
+      "cancelled:notification|VALUE|/types/2",
+      "cancelled:resource|VALUE|/period",
+      "events:events|ADDED|/7",
+      "events:events|LENGTH|",
+      "events:events|VALUE|/5",
+      "events:events|VALUE|/6",
+      "events:http|ADDED|/body/types/7",
+      "events:http|LENGTH|/body/types",
+      "events:http|VALUE|/body/types/5",
+      "events:http|VALUE|/body/types/6",
+      "invariant|renew-once",
+      "invariant|unique-notifications",
+      "lateConfirm:http|VALUE|/body/period",
+      "renewAgain:http|VALUE|/body/period",
+      "repeatRefund:aggregate|VALUE|/period",
+      "repeatRefund:ledger|VALUE|/captureCount",
+      "repeatRefund:ledger|VALUE|/captured",
+      "repeatRefund:ledger|VALUE|/refunded",
+      "repeatRefund:notification|ADDED|/types/3",
+      "repeatRefund:notification|LENGTH|/types",
+      "repeatRefund:notification|VALUE|/sent",
+      "repeatRefund:notification|VALUE|/types/2",
+      "repeatRefund:resource|VALUE|/period",
+      "repeatRenew:aggregate|VALUE|/period",
+      "repeatRenew:ledger|VALUE|/captureCount",
+      "repeatRenew:ledger|VALUE|/captured",
+      "repeatRenew:notification|ADDED|/types/2",
+      "repeatRenew:notification|LENGTH|/types",
+      "repeatRenew:notification|VALUE|/sent",
+      "repeatRenew:resource|VALUE|/period",
+      "view:http|VALUE|/body/period"
+    ]
+  },
+  {
+    "test": "live-fixtures/D21-RELEASE_LEAK",
+    "candidate": "RELEASE_LEAK",
+    "fixture": "orders",
+    "status": "REGRESSION",
+    "signatures": [
+      "cancelled:resource|VALUE|/active",
+      "earlySnapshot:resource|VALUE|/held",
+      "invariant|compensated-stock",
+      "invariant|early-release",
+      "repeatRefund:resource|VALUE|/active"
+    ]
+  },
+  {
+    "test": "live-fixtures/D22-CANCEL_NO_REFUND",
+    "candidate": "CANCEL_NO_REFUND",
+    "fixture": "orders",
+    "status": "REGRESSION",
+    "signatures": [
+      "cancelled:ledger|VALUE|/refundCount",
+      "cancelled:ledger|VALUE|/refunded",
+      "events:events|LENGTH|",
+      "events:events|MISSING|/5",
+      "events:events|VALUE|/4",
+      "events:http|LENGTH|/body/types",
+      "events:http|MISSING|/body/types/5",
+      "events:http|VALUE|/body/types/4",
+      "invariant|compensated-money",
+      "invariant|refund-before-cancel",
+      "invariant|refund-once",
+      "repeatRefund:ledger|VALUE|/refundCount",
+      "repeatRefund:ledger|VALUE|/refunded"
+    ]
+  },
+  {
+    "test": "live-fixtures/D23-RELEASE_UNCONFIRMED",
+    "candidate": "RELEASE_UNCONFIRMED",
+    "fixture": "orders",
+    "status": "REGRESSION",
+    "signatures": [
+      "earlySnapshot:resource|VALUE|/held",
+      "invariant|early-release"
+    ]
+  },
+  {
+    "test": "live-fixtures/D24-CANCEL_AFTER_RENEW_REFUND",
+    "candidate": "CANCEL_AFTER_RENEW_REFUND",
+    "fixture": "subscriptions",
+    "status": "REGRESSION",
+    "signatures": [
+      "cancelled:ledger|VALUE|/refunded",
+      "invariant|compensated-money",
+      "repeatRefund:ledger|VALUE|/refunded"
+    ]
+  },
+  {
+    "test": "live-fixtures/D25-MISSING_EVENT",
+    "candidate": "MISSING_EVENT",
+    "fixture": "orders",
+    "status": "REGRESSION",
+    "signatures": [
+      "events:events|LENGTH|",
+      "events:events|MISSING|/5",
+      "events:events|VALUE|/3",
+      "events:events|VALUE|/4",
+      "events:http|LENGTH|/body/types",
+      "events:http|MISSING|/body/types/5",
+      "events:http|VALUE|/body/types/3",
+      "events:http|VALUE|/body/types/4",
+      "invariant|confirm-event"
+    ]
+  },
+  {
+    "test": "live-fixtures/D26-ORDER_EVENT_SWAP",
+    "candidate": "ORDER_EVENT_SWAP",
+    "fixture": "orders",
+    "status": "REGRESSION",
+    "signatures": [
+      "events:events|VALUE|/4",
+      "events:events|VALUE|/5",
+      "events:http|VALUE|/body/types/4",
+      "events:http|VALUE|/body/types/5",
+      "invariant|refund-before-cancel"
+    ]
+  },
+  {
+    "test": "live-fixtures/D27-RENEW_EVENT_MISSING",
+    "candidate": "RENEW_EVENT_MISSING",
+    "fixture": "subscriptions",
+    "status": "REGRESSION",
+    "signatures": [
+      "events:events|LENGTH|",
+      "events:events|MISSING|/6",
+      "events:events|VALUE|/4",
+      "events:events|VALUE|/5",
+      "events:http|LENGTH|/body/types",
+      "events:http|MISSING|/body/types/6",
+      "events:http|VALUE|/body/types/4",
+      "events:http|VALUE|/body/types/5",
+      "invariant|renew-event"
+    ]
+  },
+  {
+    "test": "live-fixtures/D28-CONTRACT_MISSING_TOTAL",
+    "candidate": "CONTRACT_MISSING_TOTAL",
+    "fixture": "orders",
+    "status": "REGRESSION",
+    "signatures": [
+      "initialView:http|MISSING|/body/total",
+      "view:http|MISSING|/body/total"
+    ]
+  },
+  {
+    "test": "live-fixtures/D29-CONTRACT_TYPE_AMOUNT",
+    "candidate": "CONTRACT_TYPE_AMOUNT",
+    "fixture": "orders",
+    "status": "REGRESSION",
+    "signatures": [
+      "initialView:http|TYPE|/body/total",
+      "view:http|TYPE|/body/total"
+    ]
+  },
+  {
+    "test": "live-fixtures/D30-CONTRACT_STATE_TYPE",
+    "candidate": "CONTRACT_STATE_TYPE",
+    "fixture": "orders",
+    "status": "REGRESSION",
+    "signatures": [
+      "initialView:http|TYPE|/body/state",
+      "invariant|late-confirm-no-reopen",
+      "view:http|TYPE|/body/state"
+    ]
+  }
+]

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"><modelVersion>4.0.0</modelVersion>
+  <parent><groupId>io.causalqa</groupId><artifactId>causalqa-parent</artifactId><version>0.1.0-SNAPSHOT</version></parent>
+  <artifactId>causalqa-cli</artifactId>
+  <dependencies>
+    <dependency><groupId>io.causalqa</groupId><artifactId>causalqa-application</artifactId><version>${project.version}</version></dependency>
+    <dependency><groupId>io.causalqa</groupId><artifactId>causalqa-core</artifactId><version>${project.version}</version></dependency>
+    <dependency><groupId>io.causalqa</groupId><artifactId>causalqa-scenario</artifactId><version>${project.version}</version></dependency>
+    <dependency><groupId>io.causalqa</groupId><artifactId>causalqa-classification</artifactId><version>${project.version}</version></dependency>
+    <dependency><groupId>io.causalqa</groupId><artifactId>causalqa-evidence</artifactId><version>${project.version}</version></dependency>
+    <dependency><groupId>io.causalqa</groupId><artifactId>causalqa-fixtures</artifactId><version>${project.version}</version></dependency>
+    <dependency><groupId>io.causalqa</groupId><artifactId>causalqa-observation</artifactId><version>${project.version}</version></dependency>
+    <dependency><groupId>io.causalqa</groupId><artifactId>causalqa-plans</artifactId><version>${project.version}</version></dependency>
+    <dependency><groupId>io.causalqa</groupId><artifactId>causalqa-server</artifactId><version>${project.version}</version></dependency>
+    <dependency><groupId>io.causalqa</groupId><artifactId>causalqa-diff</artifactId><version>${project.version}</version></dependency>
+    <dependency><groupId>io.causalqa</groupId><artifactId>causalqa-causality</artifactId><version>${project.version}</version></dependency>
+    <dependency><groupId>io.causalqa</groupId><artifactId>causalqa-invariants</artifactId><version>${project.version}</version></dependency>
+    <dependency><groupId>io.causalqa</groupId><artifactId>causalqa-replay</artifactId><version>${project.version}</version></dependency>
+    <dependency><groupId>io.causalqa</groupId><artifactId>causalqa-minimizer</artifactId><version>${project.version}</version></dependency>
+    <dependency><groupId>io.causalqa</groupId><artifactId>causalqa-environment</artifactId><version>${project.version}</version></dependency>
+    <dependency><groupId>org.junit.jupiter</groupId><artifactId>junit-jupiter</artifactId><version>${junit.version}</version><scope>test</scope></dependency>
+  </dependencies>
+  <build><plugins><plugin><groupId>org.apache.maven.plugins</groupId><artifactId>maven-shade-plugin</artifactId><version>3.6.1</version><executions><execution><phase>package</phase><goals><goal>shade</goal></goals><configuration><createDependencyReducedPom>false</createDependencyReducedPom><transformers><transformer implementation="org.apache.maven.plugins.shade.resource.ManifestResourceTransformer"><mainClass>io.causalqa.cli.Main</mainClass></transformer></transformers></configuration></execution></executions></plugin></plugins></build>
+</project>

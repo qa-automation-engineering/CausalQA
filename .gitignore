@@ -1,0 +1,11 @@
+build/
+**/target/
+causalqa-runs/
+verification-runs/
+__pycache__/
+*.pyc
+*.log
+.env
+.idea/
+.vscode/
+*.iml

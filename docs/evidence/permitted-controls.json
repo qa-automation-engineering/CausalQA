@@ -1,0 +1,152 @@
+[
+  {
+    "test": "live-fixtures/allowed-orders-ADD_METADATA",
+    "scope": "live HTTP",
+    "status": "EXPECTED_CHANGE"
+  },
+  {
+    "test": "live-fixtures/allowed-orders-CATALOG_LABEL",
+    "scope": "live HTTP",
+    "status": "EXPECTED_CHANGE"
+  },
+  {
+    "test": "live-fixtures/allowed-orders-CATALOG_REORDER",
+    "scope": "live HTTP",
+    "status": "EXPECTED_CHANGE"
+  },
+  {
+    "test": "live-fixtures/allowed-orders-CLEAN",
+    "scope": "live HTTP",
+    "status": "EXPECTED_CHANGE"
+  },
+  {
+    "test": "live-fixtures/allowed-orders-DECIMAL_SCALE",
+    "scope": "live HTTP",
+    "status": "EXPECTED_CHANGE"
+  },
+  {
+    "test": "live-fixtures/allowed-orders-TIMESTAMP_SHIFT",
+    "scope": "live HTTP",
+    "status": "EXPECTED_CHANGE"
+  },
+  {
+    "test": "live-fixtures/allowed-subscriptions-ADD_METADATA",
+    "scope": "live HTTP",
+    "status": "EXPECTED_CHANGE"
+  },
+  {
+    "test": "live-fixtures/allowed-subscriptions-CATALOG_LABEL",
+    "scope": "live HTTP",
+    "status": "EXPECTED_CHANGE"
+  },
+  {
+    "test": "live-fixtures/allowed-subscriptions-CATALOG_REORDER",
+    "scope": "live HTTP",
+    "status": "EXPECTED_CHANGE"
+  },
+  {
+    "test": "live-fixtures/allowed-subscriptions-CLEAN",
+    "scope": "live HTTP",
+    "status": "EXPECTED_CHANGE"
+  },
+  {
+    "test": "live-fixtures/allowed-subscriptions-DECIMAL_SCALE",
+    "scope": "live HTTP",
+    "status": "EXPECTED_CHANGE"
+  },
+  {
+    "test": "live-fixtures/allowed-subscriptions-TIMESTAMP_SHIFT",
+    "scope": "live HTTP",
+    "status": "EXPECTED_CHANGE"
+  },
+  {
+    "test": "permitted-offline/approved-array-metadata",
+    "scope": "offline",
+    "status": "EXPECTED_CHANGE"
+  },
+  {
+    "test": "permitted-offline/approved-boolean-metadata",
+    "scope": "offline",
+    "status": "EXPECTED_CHANGE"
+  },
+  {
+    "test": "permitted-offline/approved-null-to-label",
+    "scope": "offline",
+    "status": "EXPECTED_CHANGE"
+  },
+  {
+    "test": "permitted-offline/escaped-pointer-approval",
+    "scope": "offline",
+    "status": "EXPECTED_CHANGE"
+  },
+  {
+    "test": "permitted-offline/exact-decimal-scale",
+    "scope": "offline",
+    "status": "PASS"
+  },
+  {
+    "test": "permitted-offline/keyed-numeric-identity",
+    "scope": "offline",
+    "status": "EXPECTED_CHANGE"
+  },
+  {
+    "test": "permitted-offline/large-integer-exponent",
+    "scope": "offline",
+    "status": "PASS"
+  },
+  {
+    "test": "permitted-offline/negative-tolerance-boundary",
+    "scope": "offline",
+    "status": "EXPECTED_CHANGE"
+  },
+  {
+    "test": "permitted-offline/negative-zero",
+    "scope": "offline",
+    "status": "PASS"
+  },
+  {
+    "test": "permitted-offline/nested-metadata-addition",
+    "scope": "offline",
+    "status": "EXPECTED_CHANGE"
+  },
+  {
+    "test": "permitted-offline/object-key-order",
+    "scope": "offline",
+    "status": "PASS"
+  },
+  {
+    "test": "permitted-offline/positive-tolerance-boundary",
+    "scope": "offline",
+    "status": "EXPECTED_CHANGE"
+  },
+  {
+    "test": "permitted-offline/time-backward-allowed",
+    "scope": "offline",
+    "status": "EXPECTED_CHANGE"
+  },
+  {
+    "test": "permitted-offline/time-format-equivalent",
+    "scope": "offline",
+    "status": "PASS"
+  },
+  {
+    "test": "permitted-offline/time-forward-allowed",
+    "scope": "offline",
+    "status": "EXPECTED_CHANGE"
+  },
+  {
+    "test": "permitted-offline/unordered-nested-object",
+    "scope": "offline",
+    "status": "EXPECTED_CHANGE"
+  },
+  {
+    "test": "permitted-offline/unordered-null-item",
+    "scope": "offline",
+    "status": "EXPECTED_CHANGE"
+  },
+  {
+    "test": "permitted-offline/unordered-scalar-multiset",
+    "scope": "offline",
+    "status": "EXPECTED_CHANGE"
+  }
+]

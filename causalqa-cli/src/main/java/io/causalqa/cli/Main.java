@@ -1,0 +1,64 @@
+package io.causalqa.cli;
+
+import io.causalqa.application.CausalQA;
+import io.causalqa.classification.Policy;
+import io.causalqa.core.*;
+import io.causalqa.core.Model.Run;
+import io.causalqa.evidence.EvidenceStore;
+import io.causalqa.fixtures.FixtureMode;
+import io.causalqa.observation.RecordedCapture;
+import io.causalqa.plans.DemoPlans;
+import io.causalqa.scenario.Compiler;
+import io.causalqa.server.LocalServer;
+import java.io.*;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.*;
+import java.time.Duration;
+import java.util.*;
+import java.util.concurrent.CountDownLatch;
+
+public final class Main {
+    private Main(){}
+    public static void main(String[] args){System.exit(execute(args,System.out,System.err));}
+    public static int execute(String[] args,PrintStream out,PrintStream err){try{
+        if(args.length==0||Set.of("help","--help","-h").contains(args[0])){out.println(help());return 0;}
+        if(args[0].equals("--version")){out.println("CausalQA 0.1.0-development");return 0;}
+        String command=args[0];Map<String,String> opts=options(args);if(opts.containsKey("help")){out.println(help());return 0;}
+        Path storePath=Path.of(opts.getOrDefault("store","causalqa-runs"));CausalQA app=new CausalQA();
+        switch(command){
+            case "init"->{allowed(opts,"fixture","seed","out");var p=DemoPlans.standard(opts.getOrDefault("fixture","orders"),number(opts,"seed",42));Path dest=Path.of(opts.getOrDefault("out","causalqa-project"));Files.createDirectory(dest);writeNew(dest.resolve("scenario.json"),p.scenario().source());writeNew(dest.resolve("policy.json"),p.policy().source());out.println("Created scenario.json and policy.json");return 0;}
+            case "validate"->{allowed(opts,"scenario","policy");var s=Compiler.compile(Json.read(requiredPath(opts,"scenario")));var p=Policy.compile(s,Json.read(requiredPath(opts,"policy")));out.println(Json.canonical(Json.obj("valid",true,"steps",s.steps().size(),"scenarioDigest",s.digest(),"policyDigest",p.digest())));return 0;}
+            case "demo"->{allowed(opts,"fixture","variant","seed","mode","store");var p=DemoPlans.standard(opts.getOrDefault("fixture","orders"),number(opts,"seed",42));var b=app.execute(new EvidenceStore(storePath),p.scenario(),p.policy(),FixtureMode.valueOf(opts.getOrDefault("variant","REFUND_SHORT")),CausalQA.EnvironmentMode.valueOf(opts.getOrDefault("mode","SEQUENTIAL")),Duration.ofSeconds(90));show(out,b);return CausalQA.exitCode(b.comparison());}
+            case "run"->{allowed(opts,"scenario","policy","variant","mode","store");var s=Compiler.compile(Json.read(requiredPath(opts,"scenario")));var p=Policy.compile(s,Json.read(requiredPath(opts,"policy")));if(s.fixture().equals("recorded"))throw new IllegalArgumentException("Use compare for recorded captures");var b=app.execute(new EvidenceStore(storePath),s,p,FixtureMode.valueOf(opts.getOrDefault("variant","CLEAN")),CausalQA.EnvironmentMode.valueOf(opts.getOrDefault("mode","SEQUENTIAL")),Duration.ofSeconds(90));show(out,b);return CausalQA.exitCode(b.comparison());}
+            case "compare"->{allowed(opts,"scenario","policy","baseline","candidate","store");var s=Compiler.compile(Json.read(requiredPath(opts,"scenario")));var p=Policy.compile(s,Json.read(requiredPath(opts,"policy")));Object av=Json.read(requiredPath(opts,"baseline")),bv=Json.read(requiredPath(opts,"candidate"));Run a=s.fixture().equals("recorded")?RecordedCapture.read(s,av):Run.from(av);Run b=s.fixture().equals("recorded")?RecordedCapture.read(s,bv):Run.from(bv);var result=new EvidenceStore(storePath).save(s,p,a,b);show(out,result);return CausalQA.exitCode(result.comparison());}
+            case "minimize"->{allowed(opts,"id","signature","trials","seconds","store");var store=new EvidenceStore(storePath);var b=store.load(required(opts,"id"));var m=app.minimize(store,b,required(opts,"signature"),Math.toIntExact(number(opts,"trials",15)),Duration.ofSeconds(number(opts,"seconds",120)));out.println(Json.canonical(m.json()));return m.verified()==null?3:0;}
+            case "report"->{allowed(opts,"id","store","format","out");var b=new EvidenceStore(storePath).load(required(opts,"id"));String name=switch(opts.getOrDefault("format","html")){case "html"->"report.html";case "json"->"comparison.json";case "csv"->"findings.csv";case "junit"->"junit.xml";default->throw new IllegalArgumentException("Unknown report format");};Path input=b.directory().resolve(name);if(opts.containsKey("out")){Files.copy(input,Path.of(opts.get("out")));out.println("Report exported");}else out.print(Files.readString(input,StandardCharsets.UTF_8));return 0;}
+            case "gate"->{allowed(opts,"id","store");var b=new EvidenceStore(storePath).load(required(opts,"id"));show(out,b);return CausalQA.exitCode(b.comparison());}
+            case "history"->{allowed(opts,"store");out.println(Json.canonical(new EvidenceStore(storePath).history()));return 0;}
+            case "serve"->{allowed(opts,"port","store");try(LocalServer server=new LocalServer(storePath,Math.toIntExact(number(opts,"port",18780)))){out.println("CausalQA: "+server.origin());out.flush();Runtime.getRuntime().addShutdownHook(new Thread(server::close));new CountDownLatch(1).await();}return 0;}
+            default->throw new IllegalArgumentException("Unknown command: "+command);
+        }
+    }catch(IllegalArgumentException|ArithmeticException e){err.println("Invalid input: "+e.getMessage());return 3;}catch(InterruptedException e){Thread.currentThread().interrupt();err.println("Interrupted");return 4;}catch(IOException|RuntimeException e){err.println("Execution or evidence error: "+e.getMessage());return 4;}}
+    private static void show(PrintStream out,EvidenceStore.Bundle b){out.println(Json.canonical(Json.obj("id",b.id(),"status",b.comparison().status().name(),"releaseAllowed",b.comparison().releaseAllowed(),"complete",b.comparison().complete(),"signatures",b.comparison().signatures(),"report","report.html")));}
+    private static void writeNew(Path p,Object v)throws IOException{Files.writeString(p,Json.canonical(v)+"\n",StandardCharsets.UTF_8,StandardOpenOption.CREATE_NEW);}
+    private static Map<String,String> options(String[] args){Map<String,String> opts=new LinkedHashMap<>();for(int i=1;i<args.length;i++){String key=args[i];if(key.equals("--help")){opts.put("help","true");continue;}if(!key.startsWith("--")||key.length()<3||i+1>=args.length||args[i+1].startsWith("--"))throw new IllegalArgumentException("Expected --name value");if(opts.putIfAbsent(key.substring(2),args[++i])!=null)throw new IllegalArgumentException("Duplicate option: "+key);}return opts;}
+    private static void allowed(Map<String,String> opts,String... keys){Json.keys(new HashMap<String,Object>(opts),Set.of(keys));}
+    private static String required(Map<String,String> opts,String key){String v=opts.get(key);if(v==null||v.isBlank())throw new IllegalArgumentException("Required --"+key);return v;}
+    private static Path requiredPath(Map<String,String> opts,String key){return Path.of(required(opts,key));}
+    private static long number(Map<String,String> opts,String key,long d){return opts.containsKey(key)?Long.parseLong(opts.get(key)):d;}
+    private static String help(){return """
+      CausalQA — deterministic comparison of owned synthetic backend fixtures and recorded observations
+      init     [--fixture orders|subscriptions] [--seed 42] [--out new-directory]
+      validate --scenario file --policy file
+      demo     [--fixture orders|subscriptions] [--variant REFUND_SHORT] [--mode SEQUENTIAL|PARALLEL] [--store dir]
+      run      --scenario file --policy file [--variant CLEAN] [--mode SEQUENTIAL|PARALLEL] [--store dir]
+      compare  --scenario file --policy file --baseline file --candidate file [--store dir]
+      minimize --id bundle --signature signature [--trials 15] [--seconds 120] [--store dir]
+      report   --id bundle [--format html|json|csv|junit] [--out new-file] [--store dir]
+      gate     --id bundle [--store dir]
+      history  [--store dir]
+      serve    [--port 18780] [--store dir]
+      Exit codes: 0 permitted/success, 2 confirmed regression, 3 incomplete/blocked/invalid, 4 infrastructure/evidence error.
+      Live execution starts only the bundled, isolated loopback fixture JVMs. Recorded imports do not connect to any source.
+      """;}
+}

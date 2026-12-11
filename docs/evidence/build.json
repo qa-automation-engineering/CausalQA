@@ -1,0 +1,103 @@
+{
+  "compiler": "javac 21.0.12.1",
+  "modules": [
+    {
+      "module": "causalqa-core",
+      "javaSources": 2,
+      "classFiles": 7,
+      "status": "PASS"
+    },
+    {
+      "module": "causalqa-scenario",
+      "javaSources": 2,
+      "classFiles": 7,
+      "status": "PASS"
+    },
+    {
+      "module": "causalqa-diff",
+      "javaSources": 1,
+      "classFiles": 7,
+      "status": "PASS"
+    },
+    {
+      "module": "causalqa-invariants",
+      "javaSources": 1,
+      "classFiles": 4,
+      "status": "PASS"
+    },
+    {
+      "module": "causalqa-causality",
+      "javaSources": 1,
+      "classFiles": 3,
+      "status": "PASS"
+    },
+    {
+      "module": "causalqa-fixtures",
+      "javaSources": 3,
+      "classFiles": 10,
+      "status": "PASS"
+    },
+    {
+      "module": "causalqa-environment",
+      "javaSources": 1,
+      "classFiles": 1,
+      "status": "PASS"
+    },
+    {
+      "module": "causalqa-replay",
+      "javaSources": 1,
+      "classFiles": 3,
+      "status": "PASS"
+    },
+    {
+      "module": "causalqa-classification",
+      "javaSources": 2,
+      "classFiles": 6,
+      "status": "PASS"
+    },
+    {
+      "module": "causalqa-plans",
+      "javaSources": 1,
+      "classFiles": 3,
+      "status": "PASS"
+    },
+    {
+      "module": "causalqa-minimizer",
+      "javaSources": 1,
+      "classFiles": 4,
+      "status": "PASS"
+    },
+    {
+      "module": "causalqa-observation",
+      "javaSources": 1,
+      "classFiles": 1,
+      "status": "PASS"
+    },
+    {
+      "module": "causalqa-evidence",
+      "javaSources": 2,
+      "classFiles": 3,
+      "status": "PASS"
+    },
+    {
+      "module": "causalqa-application",
+      "javaSources": 1,
+      "classFiles": 5,
+      "status": "PASS"
+    },
+    {
+      "module": "causalqa-server",
+      "javaSources": 1,
+      "classFiles": 1,
+      "status": "PASS"
+    },
+    {
+      "module": "causalqa-cli",
+      "javaSources": 1,
+      "classFiles": 1,
+      "status": "PASS"
+    }
+  ],
+  "sourceFingerprint": "0ffb6c185c959a60037b2cdec2710f4c772ea6adcb70ed7dd31f5fa950590731",
+  "jarSha256": "939b53e7231ac4551b86ab8b02888cd0f4e8211add58c1d3495c6fc9949ac92d"
+}

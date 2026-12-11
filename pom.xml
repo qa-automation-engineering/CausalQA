@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion><groupId>io.causalqa</groupId><artifactId>causalqa-parent</artifactId>
+  <version>0.1.0-SNAPSHOT</version><packaging>pom</packaging><name>CausalQA</name>
+  <properties><maven.compiler.release>21</maven.compiler.release><project.build.sourceEncoding>UTF-8</project.build.sourceEncoding><junit.version>5.11.4</junit.version><causalqa.test.profile>unit</causalqa.test.profile></properties>
+  <modules>
+    <module>causalqa-core</module>
+    <module>causalqa-scenario</module>
+    <module>causalqa-diff</module>
+    <module>causalqa-invariants</module>
+    <module>causalqa-causality</module>
+    <module>causalqa-fixtures</module>
+    <module>causalqa-environment</module>
+    <module>causalqa-replay</module>
+    <module>causalqa-classification</module>
+    <module>causalqa-plans</module>
+    <module>causalqa-minimizer</module>
+    <module>causalqa-observation</module>
+    <module>causalqa-evidence</module>
+    <module>causalqa-application</module>
+    <module>causalqa-server</module>
+    <module>causalqa-cli</module>
+  </modules>
+  <build><pluginManagement><plugins>
+    <plugin><groupId>org.apache.maven.plugins</groupId><artifactId>maven-compiler-plugin</artifactId><version>3.13.0</version><configuration><compilerArgs><arg>-Xlint:all</arg><arg>-Werror</arg></compilerArgs></configuration></plugin>
+    <plugin><groupId>org.apache.maven.plugins</groupId><artifactId>maven-surefire-plugin</artifactId><version>3.5.2</version><configuration><systemPropertyVariables><causalqa.test.profile>${causalqa.test.profile}</causalqa.test.profile></systemPropertyVariables></configuration></plugin>
+    <plugin><groupId>org.apache.maven.plugins</groupId><artifactId>maven-resources-plugin</artifactId><version>3.3.1</version></plugin>
+    <plugin><groupId>org.apache.maven.plugins</groupId><artifactId>maven-jar-plugin</artifactId><version>3.4.2</version></plugin>
+    <plugin><groupId>org.apache.maven.plugins</groupId><artifactId>maven-clean-plugin</artifactId><version>3.4.0</version></plugin>
+  </plugins></pluginManagement></build>
+  <profiles><profile><id>coverage</id><build><plugins><plugin><groupId>org.jacoco</groupId><artifactId>jacoco-maven-plugin</artifactId><version>0.8.13</version><executions><execution><goals><goal>prepare-agent</goal></goals></execution><execution><id>report</id><phase>verify</phase><goals><goal>report</goal></goals></execution></executions></plugin></plugins></build></profile></profiles>
+</project>
