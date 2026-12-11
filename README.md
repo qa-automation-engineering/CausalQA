@@ -1,33 +1,86 @@
 # CausalQA
 
-Distributed regression intelligence for Java 21. Run the same business workflow against isolated baseline and candidate environments, compare exact structured observations, check business invariants and reproduce a smaller failing scenario.
+**Distributed regression intelligence for Java backends.**
 
-[Русский](README_RU.md) · [Guide](docs/guide.md) · [Acceptance](docs/acceptance.md) · [Verification runs](https://github.com/qa-automation-engineering/CausalQA/actions) · [Website](https://qa-automation-engineering.github.io/CausalQA/)
+Run the same business journey against baseline and candidate environments. Compare responses, database state, events and service dependencies. Keep a reproducible explanation of every release decision.
 
-## Start
+[![Verification](https://github.com/qa-automation-engineering/CausalQA/actions/workflows/validation.yml/badge.svg)](https://github.com/qa-automation-engineering/CausalQA/actions/workflows/validation.yml)
+[![Portable distribution](https://github.com/qa-automation-engineering/CausalQA/actions/workflows/package-verification.yml/badge.svg)](https://github.com/qa-automation-engineering/CausalQA/actions/workflows/package-verification.yml)
 
-Download the portable distribution from [Releases](https://github.com/qa-automation-engineering/CausalQA/releases). Install Java 21, extract the package and run `Start-CausalQA.ps1` on Windows or `./start.sh` on Linux. Open http://127.0.0.1:18780.
+[Download 1.0.0](https://github.com/qa-automation-engineering/CausalQA/releases/tag/v1.0.0) · [Русский](README_RU.md) · [User guide](docs/guide.md) · [Connect a workflow](docs/workflows.md) · [Verification](docs/verification-1.0.0.md) · [Website](https://qa-automation-engineering.github.io/CausalQA/)
+
+![CausalQA workspace showing a detected refund regression, exact financial differences and a blocked release decision](docs/images/workspace.png)
+
+*Actual Chromium acceptance run. Baseline is lilac; candidate is mint. [Screenshot provenance](docs/images/browser-summary.json).*
+
+## The problem it solves
+
+An HTTP request can succeed while a refund is short, an event is missing or a subscription keeps the wrong entitlement. A useful regression decision must connect these observations to business rules and retain enough evidence to reproduce the failure.
+
+CausalQA executes a declared workflow in two isolated environments, compares typed observations and checks independent invariants. A confirmed refund regression produces `REGRESSION`, blocks release and identifies the failing `compensated-money` invariant. Missing mandatory evidence also blocks release.
+
+## Try it
+
+Install **Java 21**, extract **CausalQA-portable.zip** from the release, then start the workspace:
 
 ```sh
 java -jar causalqa.jar serve
-java -jar causalqa.jar demo --fixture orders --variant REFUND_SHORT
 ```
 
-The second command deliberately detects a synthetic refund regression and exits with code 2. A clean comparison exits 0. Reports remain usable after the tested services stop.
+Open **http://127.0.0.1:18780**. Windows users can run `Start-CausalQA.ps1`; Linux users can run `./start.sh`.
 
-## Capabilities
+For a complete CLI experiment:
 
-- Typed dependency workflows with captures, preconditions, branches, bounded polling and reverse-order compensation.
-- HTTP requests, descriptor-driven unary gRPC, approved read-only PostgreSQL projections, bounded Kafka snapshots and explicit Jaeger trace observations.
-- Exact decimal and 64-bit values, identity mapping, keyed/unordered collections, scoped tolerances and explicitly permitted changes.
-- Independent invariants, evidence-based divergent frontiers and dependency-preserving minimization with fresh reproduction.
-- Separate stability classification, fail-closed release gates and HTML, JSON, CSV and JUnit XML exports.
-- Spring Boot backend; React and TypeScript workspace with thirteen sections, persistent projects, background jobs, cancellation and SQLite results catalog.
-- Commerce and distributed subscription demonstrations; native OrderFlow cancellation acceptance.
+```sh
+# Clean control: exit 0
+java -jar causalqa.jar demo --fixture orders --variant CLEAN --store demo-results
 
-Imported captures never select network destinations. Native execution accepts explicitly configured local test-lab connections. Unary gRPC is supported; streaming RPC is rejected before execution. OpenAPI 3.1 response import uses a documented bounded JSON Schema subset and rejects unsupported rules.
+# Deliberate refund defect: exit 2
+java -jar causalqa.jar demo --fixture orders --variant REFUND_SHORT --store demo-results
+```
 
-## Verify and build
+The second command succeeds as a defect-detection experiment. Its nonzero exit code can block a CI release. Open the saved `report.html` in the printed evidence bundle; reports remain usable after the tested services stop. The standalone release JAR is named `causalqa-1.0.0.jar`.
+
+## Engineering capabilities
+
+| Area | Implemented behavior |
+| --- | --- |
+| Workflow execution | Typed dependencies and captures, preconditions, explicit branches, bounded polling, cancellation and reverse-order compensation |
+| Native observations | HTTP, descriptor-driven unary protobuf gRPC, approved read-only PostgreSQL projections, bounded Kafka snapshots and explicit Jaeger trace observations |
+| Semantic comparison | Exact decimals and 64-bit values, identity mapping, keyed/unordered collections, scoped tolerances and explicitly permitted changes |
+| Business decisions | Independent invariants, divergent dependency frontiers, stability classification and a release gate that blocks incomplete evidence |
+| Reproduction | Dependency-preserving scenario reduction followed by a separate fresh replay |
+| Workspace | Spring Boot, React/TypeScript, thirteen sections, durable projects, background jobs and a SQLite results catalog |
+| Evidence | Verified bundles and offline HTML, JSON, CSV and JUnit XML exports |
+
+### Execution and evidence
+
+```mermaid
+flowchart TD
+  W["Compiled workflow and policy"] --> B["Isolated baseline"]
+  W --> C["Isolated candidate"]
+  B --> O["Typed observations"]
+  C --> O
+  O --> D["Semantic comparison"]
+  O --> I["Business invariants"]
+  O --> G["Dependency frontier"]
+  D --> V["Decision and verified evidence"]
+  I --> V
+  G --> V
+  V --> M["Reduced scenario and fresh replay"]
+```
+
+Sixteen Java modules separate the model, scenario compiler, execution, comparison, invariants, causality, classification, minimization, evidence, application, server and CLI. Java 21 implements the engine and primary tests; Python coordinates experiments and evidence checks; TypeScript implements the browser workspace.
+
+## Verification you can inspect
+
+The 1.0.0 publication requires **seven hosted acceptance workflows**, all passing for the exact accepted source tree. They cover full verification, three clean regressions, native SQL/Kafka/gRPC, a real browser, independent OrderFlow and SubscriptionFlow journeys, Windows/Linux installation and a real container.
+
+[Release verification and run links](docs/verification-1.0.0.md) · [Executable acceptance criteria](docs/acceptance.md) · [Latest Actions runs](https://github.com/qa-automation-engineering/CausalQA/actions)
+
+The release includes **CausalQA-verification.zip** and **SHA256SUMS**. Measured coverage applies to the eight declared algorithmic modules; repeated executions are not additional unique tests. Older files under `docs/evidence/` describe their own development revisions.
+
+## Build from source
 
 ```sh
 cd web-ui
@@ -39,10 +92,10 @@ python3 scripts/verify-maven-package.py --out verification-runs/maven
 python3 scripts/package-release.py --out verification-runs/package
 ```
 
-Windows uses `mvnw.cmd`. The Maven package includes native drivers and the web application. `scripts/build.py` produces a smaller offline core/fixture build; it does not include Spring, SQLite or native protocol drivers.
+Use `mvnw.cmd` on Windows. The Maven package includes native drivers and the web application. `scripts/build.py` produces a smaller offline core/fixture build.
 
-Required release evidence includes three clean regressions, aggregate algorithmic coverage (85% lines / 75% branches), native database/broker checks, a real browser, independent service journeys and clean Windows/Linux package installations. Results are source-bound; inspect each run rather than treating historical checkpoints as evidence for another revision.
+## Scope
 
-## License
+Native destinations are explicit local test-lab connections. Unary gRPC is supported; streaming RPC is rejected. OpenAPI 3.1 response import supports a documented bounded schema subset and rejects unsupported rules. The dependency frontier reports observed divergence; it does not prove a physical root cause.
 
-MIT for CausalQA source. Bundled dependencies retain their own licenses. No production capacity, universal root-cause accuracy or measured engineer-time savings are claimed.
+[MIT license](LICENSE) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
