@@ -51,6 +51,12 @@ jobs:
           else
             ./mvnw -B -ntp -Pcoverage,quality -Dcausalqa.test.profile=full clean verify
           fi
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: failure()
+        with:
+          name: failed-fixture-evidence-${{ matrix.name }}
+          path: causalqa-cli/target/verification-failures
+          if-no-files-found: warn
       - run: python scripts/verify-maven-package.py --out verification-runs/distribution/maven
       - run: python scripts/package-release.py --out verification-runs/distribution/package
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02

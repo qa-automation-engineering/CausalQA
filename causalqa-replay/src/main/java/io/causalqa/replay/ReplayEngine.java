@@ -32,7 +32,7 @@ public final class ReplayEngine {
             }
         }catch(InterruptedException e){Thread.currentThread().interrupt();outcome=Outcome.INFRA_ERROR;detail="Execution interrupted";}
         catch(TimeoutException e){outcome=Outcome.INFRA_ERROR;detail="Execution budget exhausted";}
-        catch(IOException|ExecutionException|IllegalStateException e){outcome=Outcome.INFRA_ERROR;detail="Owned fixture or execution failure: "+e.getClass().getSimpleName();}
+        catch(IOException|ExecutionException|IllegalStateException e){outcome=Outcome.INFRA_ERROR;Throwable cause=e instanceof ExecutionException&&e.getCause()!=null?e.getCause():e;detail="Owned fixture or execution failure: "+cause.getClass().getSimpleName();}
         catch(IllegalArgumentException e){outcome=Outcome.INCOMPLETE;detail="Invalid captured value or fixture response";}
         return new Run(runId,mode.name(),scenario.fixture(),scenario.digest(),scenario.seed(),outcome,observations,completed,detail);
     }

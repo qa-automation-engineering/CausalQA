@@ -31,7 +31,7 @@ public final class OwnedLab implements AutoCloseable {
             throws IOException,InterruptedException{
         if(System.nanoTime()>=startupDeadline)throw new IOException("Owned environment startup budget exhausted");
         String java=Path.of(System.getProperty("java.home"),"bin",System.getProperty("os.name").startsWith("Windows")?"java.exe":"java").toString();
-        Process p=new ProcessBuilder(java,"-Xms12m","-Xmx96m","-cp",System.getProperty("java.class.path"),
+        Process p=new ProcessBuilder(java,"-Xms12m","-Xmx96m","-Dsun.net.httpserver.nodelay=true","-cp",System.getProperty("java.class.path"),
                 FixtureMain.class.getName(),fixture,mode.name(),Long.toString(seed),role,
                 Integer.toString(resource),Integer.toString(billing),Integer.toString(notification))
                 .redirectError(ProcessBuilder.Redirect.DISCARD).start();
