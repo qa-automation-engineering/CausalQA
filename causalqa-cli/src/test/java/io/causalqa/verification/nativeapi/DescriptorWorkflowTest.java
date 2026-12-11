@@ -89,4 +89,13 @@ class DescriptorWorkflowTest {
             assertEquals(4,Json.integer(Json.at(reply,"/status")));assertEquals(false,Json.at(reply,"/observationComplete"));
         }
     }
+    @Test void nestedUnknownProtobufFieldsAreReportedInsteadOfSilentlyDiscarded()throws Exception{
+        var nested=DescriptorProtos.DescriptorProto.newBuilder().setName("Nested").addField(field("known",1,DescriptorProtos.FieldDescriptorProto.Type.TYPE_STRING));
+        var root=DescriptorProtos.DescriptorProto.newBuilder().setName("Root").addField(DescriptorProtos.FieldDescriptorProto.newBuilder().setName("nested").setNumber(1).setType(DescriptorProtos.FieldDescriptorProto.Type.TYPE_MESSAGE).setTypeName(".Nested"));
+        var proto=DescriptorProtos.FileDescriptorProto.newBuilder().setName("unknown.proto").addMessageType(nested).addMessageType(root).build();var file=Descriptors.FileDescriptor.buildFrom(proto,new Descriptors.FileDescriptor[0]);
+        var unknown=com.google.protobuf.UnknownFieldSet.newBuilder().addField(99,com.google.protobuf.UnknownFieldSet.Field.newBuilder().addVarint(1).build()).build();
+        var child=DynamicMessage.newBuilder(file.findMessageTypeByName("Nested")).setUnknownFields(unknown).build();var parent=DynamicMessage.newBuilder(file.findMessageTypeByName("Root")).setField(file.findMessageTypeByName("Root").findFieldByName("nested"),child).build();
+        var method=DescriptorRpc.class.getDeclaredMethod("unknownFields",DynamicMessage.class,String.class,Map.class);method.setAccessible(true);var evidence=new java.util.TreeMap<String,Object>();method.invoke(null,parent,"",evidence);assertEquals(java.util.Set.of("/nested"),evidence.keySet());assertEquals(java.util.Set.of(99),evidence.get("/nested"));
+    }
+
 }

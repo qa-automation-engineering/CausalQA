@@ -50,9 +50,10 @@ jobs:
           import hashlib,pathlib,zipfile
           root=pathlib.Path('verification-runs/release')
           with zipfile.ZipFile(root/'assets/CausalQA-verification.zip','w',zipfile.ZIP_DEFLATED) as z:
-              for name in ['readiness.json','maven/summary.json','maven/junit.xml','maven/jacoco.xml','package/package-summary.json']:
+              for name in ['readiness.json','maven/summary.json','maven/junit.xml','maven/jacoco.xml','package/package-verification.json']:
                   p=root/name
-                  if p.is_file(): z.write(p,name)
+                  assert p.is_file(), str(p)
+                  z.write(p,name)
           assets=root/'assets'
           (assets/'SHA256SUMS').write_text(''.join(hashlib.sha256(p.read_bytes()).hexdigest()+'  '+p.name+'\n' for p in sorted(assets.iterdir()) if p.is_file()))
           PY

@@ -77,7 +77,8 @@ def pack(out, commit, jar):
     shutil.copytree(ROOT / "infrastructure",stage / "infrastructure")
     shutil.copyfile(ROOT / "compose.yaml",stage / "compose.yaml")
     (stage / "docs").mkdir()
-    shutil.copyfile(ROOT / "docs/guide.md", stage / "docs/guide.md")
+    for name in ("guide.md","workflows.md","acceptance.md","release-1.0.0.md"):
+        shutil.copyfile(ROOT / "docs" / name, stage / "docs" / name)
     shutil.copytree(ROOT / "examples", stage / "examples")
     files = sorted(p for p in stage.rglob("*") if p.is_file())
     manifest = {"schemaVersion": 1, "sourceCommit": commit, "distribution": "native-java21",

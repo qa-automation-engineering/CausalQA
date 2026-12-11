@@ -37,7 +37,7 @@ public final class JobRegistry implements AutoCloseable {
                     if(!id.equals(data.get("id")))continue;
                     String status=Json.str(data.get("status"));
                     Job job=new Job(id,Json.str(data.get("created")),ACTIVE.contains(status)?"INTERRUPTED":status,
-                            ACTIVE.contains(status)?"Server stopped before execution was completed":Json.str(data.get("detail")),data.get("result"));
+                            ACTIVE.contains(status)?"Server stopped before execution was completed":Json.str(data.get("detail")),status.equals("COMPLETED")?data.get("result"):null);
                     jobs.put(id,job);persist(job);
                 }catch(RuntimeException ex){jobs.put(id,new Job(id,"","INVALID","Stored job record is unreadable",null));}
             }
@@ -62,7 +62,7 @@ public final class JobRegistry implements AutoCloseable {
             synchronized(job){if(job.status.equals("CANCELLED"))return null;job.started=true;job.status="RUNNING";job.detail="Executing independent baseline and candidate";}
             try{
                 persist(job);Object result=action.call();
-                synchronized(job){job.result=result;job.status=Thread.currentThread().isInterrupted()||job.status.equals("CANCELLING")?"CANCELLED":"COMPLETED";job.detail=job.status.equals("COMPLETED")?"Evidence saved; inspect the release decision":"Execution cancelled; no release approval";}
+                synchronized(job){job.status=Thread.currentThread().isInterrupted()||job.status.equals("CANCELLING")?"CANCELLED":"COMPLETED";job.result=job.status.equals("COMPLETED")?result:null;job.detail=job.status.equals("COMPLETED")?"Evidence saved; inspect the release decision":"Execution cancelled; no release approval";}
             }catch(Exception ex){synchronized(job){job.status=ex instanceof InterruptedException||Thread.currentThread().isInterrupted()||job.status.equals("CANCELLING")?"CANCELLED":"FAILED";job.detail=job.status.equals("CANCELLED")?"Execution cancelled; no release approval":"Execution or evidence storage failed";}}
             finally{
                 boolean interrupted=Thread.interrupted();

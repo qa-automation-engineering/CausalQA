@@ -86,6 +86,14 @@ public final class DescriptorRpc {
             default->value;
         };
     }
+    private static void unknownFields(DynamicMessage message,String path,Map<String,Object> output){
+        if(!message.getUnknownFields().asMap().isEmpty())output.put(path,new TreeSet<>(message.getUnknownFields().asMap().keySet()));
+        for(var field:message.getAllFields().entrySet()){
+            String child=path+"/"+field.getKey().getName();Object value=field.getValue();
+            if(value instanceof DynamicMessage nested)unknownFields(nested,child,output);
+            else if(value instanceof List<?> values){for(int i=0;i<values.size();i++)if(values.get(i) instanceof DynamicMessage nested)unknownFields(nested,child+"/"+i,output);}
+        }
+    }
     public static Object json(DynamicMessage message){
         var out=new TreeMap<String,Object>();for(var entry:message.getAllFields().entrySet()){
             var field=entry.getKey();Object value=entry.getValue();
@@ -101,8 +109,8 @@ public final class DescriptorRpc {
         int port=Json.integer(Json.need(connection,"port"));var channel=NettyChannelBuilder.forAddress("127.0.0.1",port).usePlaintext().maxInboundMessageSize(1024*1024).disableRetry().build();
         try{
             var response=ClientCalls.blockingUnaryCall(channel,binding.method(),CallOptions.DEFAULT.withDeadlineAfter(timeout.toNanos(),TimeUnit.NANOSECONDS),request);
-            boolean known=response.getUnknownFields().asMap().isEmpty();
-            return Json.obj("status",0,"body",json(response),"operationValid",known,"observationComplete",true,"evidence",Json.obj("descriptorSha256",binding.digest(),"service",operation.get("service"),"method",operation.get("method"),"unknownFieldNumbers",new TreeSet<>(response.getUnknownFields().asMap().keySet())));
+            var unknown=new TreeMap<String,Object>();unknownFields(response,"",unknown);boolean known=unknown.isEmpty();
+            return Json.obj("status",0,"body",json(response),"operationValid",known,"observationComplete",true,"evidence",Json.obj("descriptorSha256",binding.digest(),"service",operation.get("service"),"method",operation.get("method"),"unknownFieldsByPath",unknown));
         }catch(StatusRuntimeException ex){int code=ex.getStatus().getCode().value();boolean complete=!Set.of(Status.Code.UNAVAILABLE,Status.Code.DEADLINE_EXCEEDED,Status.Code.CANCELLED,Status.Code.RESOURCE_EXHAUSTED).contains(ex.getStatus().getCode());return Json.obj("status",code,"body",null,"grpcStatus",ex.getStatus().getCode().name(),"operationValid",true,"observationComplete",complete,"transportFailure",!complete,"evidence",Json.obj("descriptorSha256",binding.digest(),"service",operation.get("service"),"method",operation.get("method")));}
         finally{channel.shutdownNow();if(!channel.awaitTermination(5,TimeUnit.SECONDS))throw new IOException("Owned gRPC channel did not stop");}
     }

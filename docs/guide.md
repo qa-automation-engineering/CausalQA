@@ -42,7 +42,7 @@ The environment manager starts each fixture in a new child JVM with bounded memo
 
 ## 6. Scenario DSL
 
-Generate a valid plan with `causalqa init --fixture orders --out my-plan`. JSON schema version 1 includes a name, fixture, seed and finite steps. Every step has an ID, operation, dependency list, arguments and a `required` flag. References are objects of the form `{"ref":"create.id"}`. The compiler validates known operations, scalar types, references, causal dependencies and read/write order. Cycles, missing inputs and conflicting writes are rejected. Live operations: CREATE, ADJUST, CONFIRM, RENEW, CANCEL, VIEW, SNAPSHOT, EVENTS and CATALOG. RENEW belongs to the subscription domain. OBSERVE is reserved for normalized recorded input. CLI scenario and policy inputs accept JSON or a bounded YAML subset with two-space indentation, JSON-compatible scalar values, and JSON flow values. Tags, aliases, anchors, directives, merges and block scalars are rejected. General runtime conditional branching and a general-purpose compensation language are not implemented. Arbitrary URLs and scripts are intentionally outside the executable capabilities.
+Generate a valid plan with `causalqa init --fixture orders --out my-plan`. JSON schema version 1 includes a name, fixture, seed and finite steps. Every step has an ID, operation, dependency list, arguments and a `required` flag. References are objects of the form `{"ref":"create.id"}`. The compiler validates known operations, scalar types, references, causal dependencies and read/write order. Cycles, missing inputs and conflicting writes are rejected. Live operations: CREATE, ADJUST, CONFIRM, RENEW, CANCEL, VIEW, SNAPSHOT, EVENTS and CATALOG. RENEW belongs to the subscription domain. OBSERVE is reserved for normalized recorded input. CLI scenario and policy inputs accept JSON or a bounded YAML subset with two-space indentation, JSON-compatible scalar values, and JSON flow values. Tags, aliases, anchors, directives, merges and block scalars are rejected. Schema version 2 user workflows additionally support explicit branches, bounded polling and reverse-order compensation; see workflows.md. Arbitrary URLs and scripts are intentionally outside the executable capabilities.
 
 ## 7. CLI
 
@@ -50,7 +50,7 @@ Generate a valid plan with `causalqa init --fixture orders --out my-plan`. JSON 
 
 ## 8. HTTP and observation boundaries
 
-The fixed HTTP adapter uses only capabilities of bundled services. Each child JVM hosts a gateway, resource service, ledger service and notification service on loopback, with independent in-memory state. The observation model records HTTP, projections and an event journal. The recorded importer accepts typed SQL, Kafka, gRPC, HTTP, trace, metric, event and projection observations without contacting any external source. It checks matching scenario digest, seed, observation identities, provenance and completeness. The caller supplies and is responsible for authenticating/sanitizing external data. Native Maven packaging includes read-only PostgreSQL, Kafka and gRPC adapters. The fixed OrderFlow cancellation journey collects live REST, database, broker, stock and Jaeger-exported OpenTelemetry observations. SubscriptionFlow additionally has a four-service PostgreSQL/Kafka-backed demonstration, exercised by its hosted acceptance workflow. These are bounded adapters for the declared owned labs, not arbitrary external targets.
+The fixed HTTP adapter uses only capabilities of bundled services. The commerce fixture bundles cooperating loopback services; SubscriptionFlow uses four independent service JVMs with isolated state. The observation model records HTTP, projections and an event journal. The recorded importer accepts typed SQL, Kafka, gRPC, HTTP, trace, metric, event and projection observations without contacting any external source. It checks matching scenario digest, seed, observation identities, provenance and completeness. The caller supplies and is responsible for authenticating/sanitizing external data. Native Maven packaging includes read-only PostgreSQL, Kafka and gRPC adapters. The fixed OrderFlow cancellation journey collects live REST, database, broker, stock and Jaeger-exported OpenTelemetry observations. SubscriptionFlow additionally has a four-service PostgreSQL/Kafka-backed demonstration, exercised by its hosted acceptance workflow. These are bounded adapters for the declared owned labs, not arbitrary external targets.
 
 ## 9. Semantic comparison
 
@@ -66,7 +66,7 @@ Edges are explicit observation parents. For bundled fixtures these are derived f
 
 ## 12. Scenario minimization
 
-Choose an observed regression signature. Required steps, its observation dependencies, invariant dependencies and transitive prerequisites are protected. The reducer tests dependency-closed removals, retains only matching observed regressions, and respects trial/time budgets. A final fresh replay is saved separately. A stopped search is not proof of minimality. Minimization is available for reproducible bundled live fixtures, not arbitrary imported recordings.
+Choose an observed regression signature. Required steps, its observation dependencies, invariant dependencies and transitive prerequisites are protected. The reducer tests dependency-closed removals, retains only matching observed regressions, and respects trial/time budgets. A final fresh replay is saved separately. A stopped search is not proof of minimality. Minimization supports reproducible bundled live fixtures and user workflows with explicit resets on both environments; imported recordings cannot establish a fresh replay.
 
 ## 13. Classification and release gate
 
@@ -74,7 +74,7 @@ PASS and EXPECTED_CHANGE are allowed only with complete valid evidence. REGRESSI
 
 ## 14. Web workspace
 
-`serve --port 18780 --store my-runs` starts a loopback Java HTTP server. The browser UI provides comparison, scenario/policy editing, validated persistent projects, causal dependency view, history and HTML/JSON/CSV/JUnit exports. Saved projects preserve scenario and policy digests and can be reopened after restarting the application. Execute a controlled example, view structured differences, select a signature for reduction, and open the saved offline report. The implemented frontend is dependency-free HTML/CSS/JavaScript, not React; the server uses the JDK HTTP server, not Spring Boot. Runs are synchronous and only one live run is accepted at a time.
+`serve --port 18780 --store my-runs` starts a loopback Java HTTP server. The browser UI provides comparison, scenario/policy editing, validated persistent projects, causal dependency view, history and HTML/JSON/CSV/JUnit exports. Saved projects preserve scenario and policy digests and can be reopened after restarting the application. Execute a controlled example, view structured differences, select a signature for reduction, and open the saved offline report. The native package uses Spring Boot and a React/TypeScript frontend with thirteen sections. Background jobs persist across reloads, support cancellation and recover interrupted state after restart. A SQLite catalog indexes verified evidence. One live comparison is accepted at a time. The smaller offline build uses a JDK runtime fallback.
 
 ## 15. Evidence, CI and reproducibility
 
@@ -86,4 +86,4 @@ The catalog contains algorithm unit cases, compiler negative cases, independent 
 
 ## 17. Troubleshooting and limits
 
-Select Java 21 if the build reports a version mismatch. Close an earlier local server or choose a free port if startup fails. Open the literal loopback URL printed by the server, not a public host. Run comparisons against a new evidence store if a bundle has been edited. An incomplete run blocks release. The tool supports the documented local fixtures and native observation workflows; see `acceptance.md` for the remaining original requirements.
+Select Java 21 if the build reports a version mismatch. Close an earlier local server or choose a free port if startup fails. Open the literal loopback URL printed by the server, not a public host. Run comparisons against a new evidence store if a bundle has been edited. An incomplete run blocks release. The tool supports the documented local fixtures and native observation workflows; see `acceptance.md` for the executable acceptance gates and explicit product limits.

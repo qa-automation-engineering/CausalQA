@@ -36,19 +36,24 @@ def main():
     origin = f"http://127.0.0.1:{port}"
     servers = []
     seen = []
+    slow_started = threading.Event()
     def service(candidate):
         class Handler(BaseHTTPRequestHandler):
             def log_message(self, *_): pass
             def do_POST(self):
                 raw = self.rfile.read(int(self.headers.get('Content-Length', '0'))).decode()
                 seen.append(raw)
+                if self.path == "/slow":
+                    slow_started.set()
+                    time.sleep(3)
                 data = raw.replace('9007199254740993.01', '9007199254740993.02') if candidate else raw
                 encoded = data.encode()
                 self.send_response(200)
                 self.send_header('Content-Type', 'application/json')
                 self.send_header('Content-Length', str(len(encoded)))
                 self.end_headers()
-                self.wfile.write(encoded)
+                try: self.wfile.write(encoded)
+                except (BrokenPipeError, ConnectionResetError): pass
         server = ThreadingHTTPServer(('127.0.0.1', 0), Handler)
         threading.Thread(target=server.serve_forever, daemon=True).start()
         servers.append(server)
@@ -175,6 +180,22 @@ def main():
             page.locator('#projectRows tr').filter(has_text='Exact workflow').get_by_role('button', name='Open').click()
             expect(page.locator('#scenario')).to_contain_text('9007199254740993.01')
             done('workflow-project-roundtrip-preserves-decimals')
+            page.locator('#scenario').fill(workflow.replace('/echo', '/slow'))
+            page.locator('nav button[data-tab="environments"]').click()
+            page.locator('#ownedConfirm').check()
+            page.locator('nav button[data-tab="compare"]').click()
+            page.locator('#run').click()
+            until = time.monotonic() + 10
+            while not slow_started.is_set() and time.monotonic() < until:
+                page.wait_for_timeout(50)
+            assert slow_started.is_set(), 'Owned slow operation did not start'
+            page.locator('nav button[data-tab="execution"]').click()
+            page.get_by_role('button', name='Cancel execution').click()
+            expect(page.locator('#execution h2')).to_have_text('CANCELLED', timeout=15000)
+            latest = page.request.get(origin + '/api/jobs/' + page.evaluate("localStorage.getItem('causalqa-job')")).json()
+            assert latest['status'] == 'CANCELLED' and not latest.get('result')
+            expect(page.locator('#decision')).to_have_text('Not run')
+            done('cancelled-workflow-never-becomes-a-release-decision')
             page.reload()
             expect(page.locator('#status')).to_contain_text('ready', timeout=15000)
             page.locator('nav button[data-tab="history"]').click()
