@@ -15,6 +15,7 @@ import shutil
 import socket
 import subprocess
 import tempfile
+import time
 import uuid
 
 ORDERFLOW_REVISION = "34e256f0830dfabd531586fa3ba5e1fe5c1ced03"
@@ -47,9 +48,23 @@ def dump(path, value):
 
 
 def ports_are_free():
-    for port in PORTS:
-        with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as listener:
-            listener.bind(("127.0.0.1", port))
+    # A previous owned lab has already passed container/volume cleanup.
+    # Linux TIME_WAIT may survive a clean shutdown. Probe bind AND listen;
+    # never stop or replace an unrelated listener.
+    deadline = time.monotonic() + 75
+    while True:
+        try:
+            for port in PORTS:
+                with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as listener:
+                    if os.name != "nt":
+                        listener.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+                    listener.bind(("127.0.0.1", port))
+                    listener.listen(1)
+            return
+        except OSError as exc:
+            if time.monotonic() >= deadline:
+                raise RuntimeError(f"Local lab port {port} still unavailable") from exc
+            time.sleep(1)
 
 
 def fresh_source(source, dest):

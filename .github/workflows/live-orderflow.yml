@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - '.github/workflows/live-orderflow.yml'
+      - 'scripts/orderflow-live/**'
 permissions:
   contents: read
 jobs:
