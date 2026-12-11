@@ -207,6 +207,19 @@ def smoke(archive, commit, out):
         if len(history)!=2 or sum(c["status"] in {"PASS","EXPECTED_CHANGE"} for c in history)!=1 or sum(c["status"]=="REGRESSION" for c in history)!=1:
             raise RuntimeError("Unexpected clean-install history")
         checks.append("persistent-history")
+        (root/"scenario.yaml").write_text("schemaVersion: 1\nname: packaged-yaml\nfixture: orders\nseed: 42\nsteps:\n  - id: create\n    op: CREATE\n    depends: []\n    args:\n      units: 1\n      price: 5000\n    required: true\n",encoding="utf-8")
+        (root/"policy.yml").write_text("schemaVersion: 1\nnormalization: {}\ninvariants: []\n",encoding="utf-8")
+        yaml_result=json.loads(cli(root,"validate","--scenario","scenario.yaml","--policy","policy.yml"))
+        if yaml_result["valid"] is not True or yaml_result["steps"] != 1:
+            raise RuntimeError("Packaged YAML compilation failed")
+        checks.append("packaged-yaml-validation")
+        repeated=json.loads(cli(root,"demo","--fixture","subscriptions","--variant","CLEAN","--store","smoke-runs"))
+        result=json.loads(cli(root,"stability","--ids",clean["id"]+","+repeated["id"],"--store","smoke-runs"))
+        if result["releaseAllowed"] is not True or result["stability"]["runs"]!=2:
+            raise RuntimeError("Packaged stability decision incorrect")
+        checks.append("packaged-independent-stability")
+        cli(root,"stability","--ids",clean["id"]+","+clean["id"],"--store","smoke-runs",expected=3)
+        checks.append("packaged-reused-evidence-blocked")
         # Save normalized reports only, not the random local server session.
         for value, label in ((clean, "clean"), (defect, "regression")):
             source = root / "smoke-runs" / value["id"]

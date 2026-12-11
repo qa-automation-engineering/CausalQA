@@ -1,4 +1,4 @@
-# CausalQA — engineering and user guide
+# CausalQA engineering and user guide
 
 ## 1. Purpose
 
@@ -32,7 +32,7 @@ flowchart LR
   V --> UI[CLI and local browser workspace]
 ```
 
-Sixteen source modules: core (JSON/model), scenario (compiler), diff, invariants, causality, fixtures, environment, replay, classification, plans, minimizer, observation, evidence, application, server and CLI. Maven metadata describes the module graph; the offline compiler builds the real Java sources without downloading dependencies.
+Sixteen source modules: core (JSON/model), scenario (compiler), diff, invariants, causality, fixtures, environment, replay, classification, plans, minimizer, observation, evidence, application, server and CLI. The Maven reactor builds all modules and packages the native runtime. The optional offline compiler builds the dependency-free core and bundled fixtures.
 
 ## 5. Environment management
 
@@ -40,7 +40,7 @@ The environment manager starts each fixture in a new child JVM with bounded memo
 
 ## 6. Scenario DSL
 
-Generate a valid plan with `causalqa init --fixture orders --out my-plan`. JSON schema version 1 includes a name, fixture, seed and finite steps. Every step has an ID, operation, dependency list, arguments and a `required` flag. References are objects of the form `{"ref":"create.id"}`. The compiler validates known operations, scalar types, references, causal dependencies and read/write order. Cycles, missing inputs and conflicting writes are rejected. Live operations: CREATE, ADJUST, CONFIRM, RENEW, CANCEL, VIEW, SNAPSHOT, EVENTS and CATALOG. RENEW belongs to the subscription domain. OBSERVE is reserved for normalized recorded input. General conditional branching, arbitrary URLs, scripts, YAML and a general-purpose compensation language are not implemented.
+Generate a valid plan with `causalqa init --fixture orders --out my-plan`. JSON schema version 1 includes a name, fixture, seed and finite steps. Every step has an ID, operation, dependency list, arguments and a `required` flag. References are objects of the form `{"ref":"create.id"}`. The compiler validates known operations, scalar types, references, causal dependencies and read/write order. Cycles, missing inputs and conflicting writes are rejected. Live operations: CREATE, ADJUST, CONFIRM, RENEW, CANCEL, VIEW, SNAPSHOT, EVENTS and CATALOG. RENEW belongs to the subscription domain. OBSERVE is reserved for normalized recorded input. CLI scenario and policy inputs accept JSON or a bounded YAML subset with two-space indentation, JSON-compatible scalar values, and JSON flow values. Tags, aliases, anchors, directives, merges and block scalars are rejected. General runtime conditional branching and a general-purpose compensation language are not implemented. Arbitrary URLs and scripts are intentionally outside the executable capabilities.
 
 ## 7. CLI
 
@@ -48,7 +48,7 @@ Generate a valid plan with `causalqa init --fixture orders --out my-plan`. JSON 
 
 ## 8. HTTP and observation boundaries
 
-The fixed HTTP adapter uses only capabilities of bundled services. Each child JVM hosts a gateway, resource service, ledger service and notification service on loopback, with independent in-memory state. The observation model records HTTP, projections and an event journal. The recorded importer accepts typed SQL, Kafka, gRPC, HTTP, trace, metric, event and projection observations without contacting any external source. It checks matching scenario digest, seed, observation identities, provenance and completeness. The caller supplies and is responsible for authenticating/sanitizing external data. Actual native Kafka, PostgreSQL, gRPC and OpenTelemetry collectors remain unimplemented.
+The fixed HTTP adapter uses only capabilities of bundled services. Each child JVM hosts a gateway, resource service, ledger service and notification service on loopback, with independent in-memory state. The observation model records HTTP, projections and an event journal. The recorded importer accepts typed SQL, Kafka, gRPC, HTTP, trace, metric, event and projection observations without contacting any external source. It checks matching scenario digest, seed, observation identities, provenance and completeness. The caller supplies and is responsible for authenticating/sanitizing external data. Native Maven packaging includes read-only PostgreSQL, Kafka and gRPC adapters. The fixed OrderFlow cancellation journey collects live REST, database, broker, stock and Jaeger-exported OpenTelemetry observations. SubscriptionFlow additionally has a four-service PostgreSQL/Kafka-backed demonstration, exercised by its hosted acceptance workflow. These are bounded adapters for the declared owned labs, not arbitrary external targets.
 
 ## 9. Semantic comparison
 
@@ -68,15 +68,15 @@ Choose an observed regression signature. Required steps, its observation depende
 
 ## 13. Classification and release gate
 
-PASS and EXPECTED_CHANGE are allowed only with complete valid evidence. REGRESSION blocks the release; FLAKY, INCONCLUSIVE, BLOCKED and INFRA_ERROR do not permit it. The comparison engine offers a stability classifier for independent repeated comparisons, distinguishing missing evidence, mixed outcomes and differing signatures. The current CLI exposes the per-run gate, not a separate stability aggregation command.
+PASS and EXPECTED_CHANGE are allowed only with complete valid evidence. REGRESSION blocks the release; FLAKY, INCONCLUSIVE, BLOCKED and INFRA_ERROR do not permit it. The comparison engine offers a stability classifier for independent repeated comparisons, distinguishing missing evidence, mixed outcomes and differing signatures. Use stability --ids bundle1,bundle2 --store my-runs to aggregate independent verified bundles of identical scenario, policy and version pair. Mixed, missing, incomplete or reused evidence does not permit release.
 
 ## 14. Web workspace
 
-`serve --port 18780 --store my-runs` starts a loopback Java HTTP server. The browser UI provides comparison, scenario/policy editing, causal dependency view and history. Execute a controlled example, view structured differences, select a signature for reduction, and open the saved offline report. The implemented frontend is dependency-free HTML/CSS/JavaScript, not React; the server uses the JDK HTTP server, not Spring Boot. Runs are synchronous and only one live run is accepted at a time.
+`serve --port 18780 --store my-runs` starts a loopback Java HTTP server. The browser UI provides comparison, scenario/policy editing, validated persistent projects, causal dependency view, history and HTML/JSON/CSV/JUnit exports. Saved projects preserve scenario and policy digests and can be reopened after restarting the application. Execute a controlled example, view structured differences, select a signature for reduction, and open the saved offline report. The implemented frontend is dependency-free HTML/CSS/JavaScript, not React; the server uses the JDK HTTP server, not Spring Boot. Runs are synchronous and only one live run is accepted at a time.
 
 ## 15. Evidence, CI and reproducibility
 
-A bundle contains scenario, policy, baseline, candidate, computed comparison, HTML report, CSV findings, JUnit XML and a SHA-256 manifest. The loader verifies all expected files and recalculates the result; it refuses inconsistent evidence. Hashes detect inconsistent files, not malicious authorship. `scripts/build.py` produces a source fingerprint for all source modules and build-critical scripts. `scripts/regression.py` performs three independent full verification JVM runs and retains actual results. The five GitHub Actions workflow definitions and Jenkinsfile are supplied as integration examples; their hosted execution has not been verified. No automatic publication workflow is enabled.
+A bundle contains scenario, policy, baseline, candidate, computed comparison, HTML report, CSV findings, JUnit XML and a SHA-256 manifest. The loader verifies all expected files and recalculates the result; it refuses inconsistent evidence. Hashes detect inconsistent files, not malicious authorship. `scripts/build.py` produces a source fingerprint for all source modules and build-critical scripts. `scripts/regression.py` performs three independent full verification JVM runs and retains actual results. GitHub Actions execute Maven, native demonstration, portable installation, browser and container verification. The Jenkinsfile is an integration example; hosted Jenkins execution is not established. Publication is separate from the distribution gate.
 
 ## 16. Test strategy and measurements
 
@@ -84,4 +84,4 @@ The catalog contains algorithm unit cases, compiler negative cases, independent 
 
 ## 17. Troubleshooting and limits
 
-Select Java 21 if the build reports a version mismatch. Close an earlier local server or choose a free port if startup fails. Open the literal loopback URL printed by the server, not a public host. Run comparisons against a new evidence store if a bundle has been edited. An incomplete run blocks release. This development build is not a full native multi-protocol distributed testing platform: see `acceptance.md` for the remaining original requirements.
+Select Java 21 if the build reports a version mismatch. Close an earlier local server or choose a free port if startup fails. Open the literal loopback URL printed by the server, not a public host. Run comparisons against a new evidence store if a bundle has been edited. An incomplete run blocks release. The tool supports the documented local fixtures and native observation workflows; see `acceptance.md` for the remaining original requirements.

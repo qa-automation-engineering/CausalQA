@@ -29,8 +29,10 @@ def main():
     cli=ROOT/"causalqa-cli/target"
     xml=cli/"surefire-reports/TEST-io.causalqa.verification.MavenVerificationTest.xml"
     tests=ET.parse(xml).getroot()
-    numbers={k:int(tests.get(k,"0")) for k in ("tests","failures","errors","skipped")}
-    cases=tests.findall("testcase")
+    suites=[ET.parse(f).getroot() for f in sorted(xml.parent.glob("TEST-*.xml"))]
+    require(bool(suites),"No executed Maven suites")
+    numbers={k:sum(int(suite.get(k,"0")) for suite in suites) for k in ("tests","failures","errors","skipped")}
+    cases=[case for suite in suites for case in suite.findall("testcase")]
     require(numbers["tests"]>=400 and len(cases)==numbers["tests"],"Full executed test catalogue incomplete")
     require(not any(numbers[k] for k in ("failures","errors","skipped")),"Failed or skipped test")
     require(all(c.find("failure") is None and c.find("error") is None and c.find("skipped") is None for c in cases),"Case failure or skip")
