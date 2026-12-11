@@ -25,7 +25,7 @@ public final class Main {
     public static void main(String[] args){System.exit(execute(args,System.out,System.err));}
     public static int execute(String[] args,PrintStream out,PrintStream err){try{
         if(args.length==0||Set.of("help","--help","-h").contains(args[0])){out.println(help());return 0;}
-        if(args[0].equals("--version")){out.println("CausalQA 0.1.0-development");return 0;}
+        if(args[0].equals("--version")){out.println("CausalQA 1.0.0");return 0;}
         String command=args[0];Map<String,String> opts=options(args);if(opts.containsKey("help")){out.println(help());return 0;}
         Path storePath=Path.of(opts.getOrDefault("store","causalqa-runs"));CausalQA app=new CausalQA();
         switch(command){

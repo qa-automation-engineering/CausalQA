@@ -1,56 +1,48 @@
-# CausalQA — Distributed Regression Intelligence Engine
+# CausalQA
 
-Java 21 regression analysis for business workflows: execute identical scenarios, compare structured observations, evaluate explicit invariants, inspect causal dependencies and reproduce a smaller failing scenario.
+Distributed regression intelligence for Java 21. Run the same business workflow against isolated baseline and candidate environments, compare exact structured observations, check business invariants and reproduce a smaller failing scenario.
 
-[Русский](README_RU.md) · [User and engineering guide](docs/guide.md) · [Scope and acceptance](docs/acceptance.md) · [Executed verification](docs/evidence/summary.json)
+[Русский](README_RU.md) · [Guide](docs/guide.md) · [Acceptance](docs/acceptance.md) · [Verification runs](https://github.com/qa-automation-engineering/CausalQA/actions) · [Website](https://qa-automation-engineering.github.io/CausalQA/)
 
-**Development build 0.1.0.** The comparison engine executes two isolated synthetic HTTP systems. Native read-only PostgreSQL, Kafka and gRPC adapters collect fixed business observations from an explicitly authorized local OrderFlow lab. Trace imports are offline. Full OrderFlow replay, independent distributed SubscriptionFlow and the final acceptance gate remain open.
+## Start
 
-**Executed verification:** 489/489 unit checks in the dependency-resolved Maven baseline, 18/18 PostgreSQL checks and 16/16 combined Kafka/gRPC/SQL checks, including a clean control and an incomplete-refund regression. [Native evidence](docs/evidence/native-transports/summary.json) ? [Verified revision](docs/evidence/native-transports/provenance.json) ? [Hosted CI](https://github.com/qa-automation-engineering/CausalQA/actions/runs/48783631928). Earlier fixture regression evidence is retained separately in [the checkpoint report](docs/evidence/index.html).
-
-## Run
-
-Requires Java 21. The portable distribution contains `causalqa.jar` and launchers; it does not require Maven, Docker, an LLM or network access.
+Download the portable distribution from [Releases](https://github.com/qa-automation-engineering/CausalQA/releases). Install Java 21, extract the package and run `Start-CausalQA.ps1` on Windows or `./start.sh` on Linux. Open http://127.0.0.1:18780.
 
 ```sh
 java -jar causalqa.jar serve
-```
-
-Open `http://127.0.0.1:18780`. Select a fixture and candidate, then run a comparison. The browser workspace provides a scenario/policy editor, structured differences, invariant results, an observed dependency graph and run history.
-
-```sh
 java -jar causalqa.jar demo --fixture orders --variant REFUND_SHORT
-java -jar causalqa.jar demo --fixture subscriptions --variant CLEAN
 ```
 
-The first command deliberately exercises a synthetic refund regression and is expected to return exit code 2. A clean comparison returns 0. Every comparison produces a self-contained evidence directory with HTML, JSON, CSV and JUnit XML reports.
+The second command deliberately detects a synthetic refund regression and exits with code 2. A clean comparison exits 0. Reports remain usable after the tested services stop.
 
-## Engineering design
+## Capabilities
 
-- Typed dependency-graph compilation; exact decimal arithmetic and explicit identity mapping.
-- Fresh child JVMs, independent local HTTP state, bounded execution, deterministic scenario plans.
-- Scoped normalization: numeric tolerances, timestamps, UUID identities, keyed and unordered collections, approved changes.
-- Independent invariant rules and explicit causal edges. A first divergent observation is not automatically a proven root cause.
-- Dependency-closed minimization, real replay, separate fresh reproduction, and fail-closed classification.
-- Source-bound test evidence, file hashes and re-computation of stored decisions.
+- Typed dependency workflows with captures, preconditions, branches, bounded polling and reverse-order compensation.
+- HTTP requests, descriptor-driven unary gRPC, approved read-only PostgreSQL projections, bounded Kafka snapshots and explicit Jaeger trace observations.
+- Exact decimal and 64-bit values, identity mapping, keyed/unordered collections, scoped tolerances and explicitly permitted changes.
+- Independent invariants, evidence-based divergent frontiers and dependency-preserving minimization with fresh reproduction.
+- Separate stability classification, fail-closed release gates and HTML, JSON, CSV and JUnit XML exports.
+- Spring Boot backend; React and TypeScript workspace with thirteen sections, persistent projects, background jobs, cancellation and SQLite results catalog.
+- Commerce and distributed subscription demonstrations; native OrderFlow cancellation acceptance.
 
-The two synthetic domains cover commerce orders and subscription billing. Each fixture JVM hosts a gateway and three cooperating loopback HTTP services with independent in-memory stores. These are not external production deployments or the complete OrderFlow application.
+Imported captures never select network destinations. Native execution accepts explicitly configured local test-lab connections. Unary gRPC is supported; streaming RPC is rejected before execution. OpenAPI 3.1 response import uses a documented bounded JSON Schema subset and rejects unsupported rules.
 
-## Build and verification
-
-Source distribution: JDK 21 and Python 3 are sufficient for the offline core and fixture verification. Native adapters require the Maven package.
+## Verify and build
 
 ```sh
-python3 scripts/build.py
-python3 scripts/verify.py --profile full --out verification-runs/local-1
-python3 scripts/regression.py --out verification-runs/regression-1
-python3 scripts/benchmark.py --no-build --out verification-runs/benchmark-1.json
+cd web-ui
+npm ci
+npm run build
+cd ..
+./mvnw -B -Pcoverage,quality -Dcausalqa.test.profile=full clean verify
+python3 scripts/verify-maven-package.py --out verification-runs/maven
+python3 scripts/package-release.py --out verification-runs/package
 ```
 
-The build compiles 16 source modules independently with `-Xlint:all -Werror` and produces `build/causalqa.jar`. The dependency-resolved Maven reactor and first hosted validation have passed. Native connectors require the Maven package: `./mvnw -B package -DskipTests`. Aggregate coverage and Jenkins acceptance remain separate criteria.
+Windows uses `mvnw.cmd`. The Maven package includes native drivers and the web application. `scripts/build.py` produces a smaller offline core/fixture build; it does not include Spring, SQLite or native protocol drivers.
 
-Use a new evidence directory for each run. See `docs/evidence/` for the actual verification results and exact source fingerprint.
+Required release evidence includes three clean regressions, aggregate algorithmic coverage (85% lines / 75% branches), native database/broker checks, a real browser, independent service journeys and clean Windows/Linux package installations. Results are source-bound; inspect each run rather than treating historical checkpoints as evidence for another revision.
 
-## License and scope
+## License
 
-MIT. Live replay executes only bundled synthetic fixtures. Native OrderFlow observation uses fixed local read-only collectors. The offline importer never connects to an imported destination. No production capacity, universal defect-detection rate, or engineer-time savings are claimed.
+MIT for CausalQA source. Bundled dependencies retain their own licenses. No production capacity, universal root-cause accuracy or measured engineer-time savings are claimed.

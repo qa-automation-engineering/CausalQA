@@ -20,9 +20,10 @@ import java.util.concurrent.atomic.AtomicBoolean;
 
 /** Local application; no external destinations or arbitrary command/SQL execution. */
 public final class LocalServer implements AutoCloseable {
+    private static final SecureRandom TOKENS = new SecureRandom();
     private final HttpRuntime runtime;private final boolean containerMode;private final EvidenceStore store;private final ProjectStore projects;private final JobRegistry jobs;private final CausalQA app=new CausalQA();private final AtomicBoolean busy=new AtomicBoolean();private final String token;private final String origin;
     public LocalServer(Path evidence,int port)throws IOException{this(evidence,port,false);}
-    public LocalServer(Path evidence,int port,boolean containerMode)throws IOException{this.containerMode=containerMode;if(port<0||port>65535)throw new IllegalArgumentException("Invalid port");store=new EvidenceStore(evidence);projects=new ProjectStore(evidence.resolve(".projects"));jobs=new JobRegistry(evidence.resolve(".jobs"));byte[] bytes=new byte[32];new SecureRandom().nextBytes(bytes);token=HexFormat.of().formatHex(bytes);runtime=HttpRuntime.create(port,containerMode);origin="http://127.0.0.1:"+runtime.port();runtime.start(this::handle);}
+    public LocalServer(Path evidence,int port,boolean containerMode)throws IOException{this.containerMode=containerMode;if(port<0||port>65535)throw new IllegalArgumentException("Invalid port");store=new EvidenceStore(evidence);projects=new ProjectStore(evidence.resolve(".projects"));jobs=new JobRegistry(evidence.resolve(".jobs"));byte[] bytes=new byte[32];TOKENS.nextBytes(bytes);token=HexFormat.of().formatHex(bytes);runtime=HttpRuntime.create(port,containerMode);origin="http://127.0.0.1:"+runtime.port();runtime.start(this::handle);}
     public String origin(){return origin;}
     private void handle(HttpExchange ex)throws IOException {
         try{

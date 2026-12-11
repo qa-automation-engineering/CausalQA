@@ -9,6 +9,8 @@ import socket
 import subprocess
 import time
 import urllib.request
+import threading
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 from playwright.sync_api import sync_playwright, expect
 
@@ -32,6 +34,26 @@ def main():
                              "--store", str(out / "bundles")], stdout=subprocess.PIPE,
                             stderr=subprocess.STDOUT, text=True, encoding="utf-8", errors="replace")
     origin = f"http://127.0.0.1:{port}"
+    servers = []
+    seen = []
+    def service(candidate):
+        class Handler(BaseHTTPRequestHandler):
+            def log_message(self, *_): pass
+            def do_POST(self):
+                raw = self.rfile.read(int(self.headers.get('Content-Length', '0'))).decode()
+                seen.append(raw)
+                data = raw.replace('9007199254740993.01', '9007199254740993.02') if candidate else raw
+                encoded = data.encode()
+                self.send_response(200)
+                self.send_header('Content-Type', 'application/json')
+                self.send_header('Content-Length', str(len(encoded)))
+                self.end_headers()
+                self.wfile.write(encoded)
+        server = ThreadingHTTPServer(('127.0.0.1', 0), Handler)
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        servers.append(server)
+        return {'baseUri': 'http://127.0.0.1:' + str(server.server_port), 'version': 'candidate' if candidate else 'baseline'}
+    baseline_env, candidate_env = service(False), service(True)
     checks = []
     errors = []
 
@@ -118,6 +140,49 @@ def main():
             expect(page.locator("#historyRows")).to_contain_text("REGRESSION", timeout=15000)
             done("persisted-history")
             page.locator('nav button[data-tab="compare"]').click()
+            assert page.locator('nav button[data-tab]').count() == 13
+            for button in page.locator('nav button[data-tab]').all():
+                button.click()
+                expect(page.locator('section.view:visible')).to_have_count(1)
+            done('all-thirteen-sections')
+            page.locator('nav button[data-tab="environments"]').click()
+            page.locator('#executionSource').select_option('http')
+            page.locator('#baselineEnvironment').fill(json.dumps(baseline_env))
+            page.locator('#candidateEnvironment').fill(json.dumps(candidate_env))
+            page.locator('nav button[data-tab="editor"]').click()
+            workflow = '{"schemaVersion":2,"name":"exact-browser-money","seed":42,"steps":[{"id":"echo","component":"ledger","depends":[],"method":"POST","path":"/echo","body":{"amount":9007199254740993.01},"responseSchema":{"type":"object","required":["amount"],"properties":{"amount":{"type":"number"}}}}]}'
+            page.locator('#scenario').fill(workflow)
+            page.locator('#policy').fill('{"schemaVersion":1,"normalization":{},"invariants":[]}')
+            page.locator('#validate').click()
+            expect(page.locator('#validation')).to_contain_text('Valid')
+            page.locator('nav button[data-tab="compare"]').click()
+            expect(page.locator('#run')).to_be_disabled()
+            done('workflow-requires-explicit-owned-environments')
+            page.locator('nav button[data-tab="environments"]').click()
+            page.locator('#ownedConfirm').check()
+            page.locator('nav button[data-tab="compare"]').click()
+            page.locator('#run').click()
+            expect(page.locator('#status')).to_contain_text('Comparison saved', timeout=30000)
+            expect(page.locator('#decision')).to_have_text('REGRESSION')
+            expect(page.locator('#compare')).to_contain_text('9007199254740993.01')
+            expect(page.locator('#compare')).to_contain_text('9007199254740993.02')
+            assert len(seen) == 2 and all('9007199254740993.01' in body for body in seen)
+            done('real-http-workflow-preserves-exact-money')
+            page.locator('nav button[data-tab="projects"]').click()
+            page.locator('#projectName').fill('Exact workflow')
+            page.locator('#saveProject').click()
+            expect(page.locator('#projectStatus')).to_contain_text('Saved')
+            page.locator('#projectRows tr').filter(has_text='Exact workflow').get_by_role('button', name='Open').click()
+            expect(page.locator('#scenario')).to_contain_text('9007199254740993.01')
+            done('workflow-project-roundtrip-preserves-decimals')
+            page.reload()
+            expect(page.locator('#status')).to_contain_text('ready', timeout=15000)
+            page.locator('nav button[data-tab="history"]').click()
+            expect(page.locator('#historyRows')).to_contain_text('REGRESSION')
+            page.locator('nav button[data-tab="execution"]').click()
+            expect(page.locator('#execution')).to_contain_text('COMPLETED')
+            done('reload-retains-jobs-and-history')
+            page.locator('nav button[data-tab="compare"]').click()
             page.set_viewport_size({"width": 390, "height": 844})
             page.screenshot(path=str(out / "workspace-mobile.png"))
             assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1")
@@ -135,6 +200,9 @@ def main():
         (out / "browser-summary.json").write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
         print("BROWSER ACCEPTANCE PASS", len(checks), flush=True)
     finally:
+        for server in servers:
+            server.shutdown()
+            server.server_close()
         if proc.poll() is None:
             proc.terminate()
             try:

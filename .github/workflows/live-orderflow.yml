@@ -1,6 +1,13 @@
 name: Live OrderFlow acceptance
 on:
   workflow_dispatch:
+  pull_request:
+    paths:
+      - 'causalqa-*/**'
+      - 'scripts/**'
+      - 'demos/**'
+      - '.github/workflows/**'
+      - 'pom.xml'
   push:
     branches: [main]
     paths:
@@ -10,7 +17,7 @@ permissions:
   contents: read
 jobs:
   compare:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
@@ -33,7 +40,7 @@ jobs:
       - name: Package native CausalQA
         run: ./mvnw -B -ntp -DskipTests=true package
       - name: Execute the live baseline control and controlled candidate
-        run: python scripts/orderflow-live/verify.py --source .orderflow-source --jar causalqa-cli/target/causalqa-cli-0.1.0-SNAPSHOT.jar --out verification-runs/orderflow-live
+        run: python scripts/orderflow-live/verify.py --source .orderflow-source --jar causalqa-cli/target/causalqa-cli-1.0.0.jar --out verification-runs/orderflow-live
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:

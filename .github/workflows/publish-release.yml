@@ -1,0 +1,66 @@
+name: Publish verified CausalQA 1.0.0
+on:
+  workflow_dispatch:
+  push:
+    branches: [publish-v1.0]
+permissions:
+  contents: write
+  actions: read
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: web-ui/package-lock.json
+      - run: python scripts/release-readiness.py
+      - run: npm ci
+        working-directory: web-ui
+      - run: npm run build
+        working-directory: web-ui
+      - run: git diff --exit-code
+      - run: ./mvnw -B -ntp -Pcoverage,quality -Dcausalqa.test.profile=full clean verify
+      - run: python scripts/verify-maven-package.py --out verification-runs/release/maven
+      - run: python scripts/package-release.py --out verification-runs/release/package
+      - name: Publish source-bound assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir verification-runs/release/assets
+          cp verification-runs/release/package/CausalQA-portable.zip verification-runs/release/assets/
+          cp causalqa-cli/target/causalqa-cli-1.0.0.jar verification-runs/release/assets/causalqa-1.0.0.jar
+          python - <<'PY'
+          import hashlib,pathlib,zipfile
+          root=pathlib.Path('verification-runs/release')
+          with zipfile.ZipFile(root/'assets/CausalQA-verification.zip','w',zipfile.ZIP_DEFLATED) as z:
+              for name in ['readiness.json','maven/summary.json','maven/junit.xml','maven/jacoco.xml','package/package-summary.json']:
+                  p=root/name
+                  if p.is_file(): z.write(p,name)
+          assets=root/'assets'
+          (assets/'SHA256SUMS').write_text(''.join(hashlib.sha256(p.read_bytes()).hexdigest()+'  '+p.name+'\n' for p in sorted(assets.iterdir()) if p.is_file()))
+          PY
+          gh api "repos/$GITHUB_REPOSITORY/git/refs" -f ref=refs/tags/v1.0.0 -f sha="$GITHUB_SHA" > verification-runs/release/tag.json
+          gh release create v1.0.0 verification-runs/release/assets/* --verify-tag --title "CausalQA 1.0.0" --notes-file docs/release-1.0.0.md --latest
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: published-release-verification
+          path: verification-runs/release
+          if-no-files-found: warn

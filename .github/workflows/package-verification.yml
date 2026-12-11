@@ -26,11 +26,11 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {os: ubuntu-latest, name: linux-1}
-          - {os: ubuntu-latest, name: linux-2}
+          - {os: ubuntu-24.04, name: linux-1}
+          - {os: ubuntu-24.04, name: linux-2}
           - {os: windows-latest, name: windows}
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 18
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -47,9 +47,9 @@ jobs:
         shell: bash
         run: |
           if [ "$RUNNER_OS" = Windows ]; then
-            ./mvnw.cmd -B -ntp -Pcoverage -Dcausalqa.test.profile=full clean verify
+            ./mvnw.cmd -B -ntp -Pcoverage,quality -Dcausalqa.test.profile=full clean verify
           else
-            ./mvnw -B -ntp -Pcoverage -Dcausalqa.test.profile=full clean verify
+            ./mvnw -B -ntp -Pcoverage,quality -Dcausalqa.test.profile=full clean verify
           fi
       - run: python scripts/verify-maven-package.py --out verification-runs/distribution/maven
       - run: python scripts/package-release.py --out verification-runs/distribution/package
@@ -60,7 +60,7 @@ jobs:
           if-no-files-found: error
   container:
     needs: verify
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
@@ -95,6 +95,7 @@ jobs:
           assert 'invariant|compensated-money' in b['signatures']
           (p/'summary.json').write_text(json.dumps({'status':'PASS','sourceCommit':os.environ['GITHUB_SHA'],'cleanControl':a,'controlledRegression':b,'network':'none','scope':'Native packaged JAR in a real disposable Linux container'},indent=2)+'\n')
           PY
+      - run: python scripts/container-web-verify.py --image causalqa-package:verification --out verification-runs/container/web
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: container-verification
@@ -102,7 +103,7 @@ jobs:
           if-no-files-found: error
   aggregate:
     needs: [verify, container]
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262

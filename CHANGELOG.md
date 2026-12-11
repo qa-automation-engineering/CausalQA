@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.1.0-development
+## 1.0.0
 
 - Typed business scenario compiler and owned local environment manager.
 - Replay, semantic comparison, invariants, causal dependency analysis and bounded scenario minimization.

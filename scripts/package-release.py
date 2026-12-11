@@ -9,8 +9,14 @@ import argparse, hashlib, json, os, re, shutil, socket, stat, subprocess, sys
 import tempfile, time, urllib.request, zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
-JAR = ROOT / "causalqa-cli/target/causalqa-cli-0.1.0-SNAPSHOT.jar"
+JAR = ROOT / "causalqa-cli/target/causalqa-cli-1.0.0.jar"
 REQUIRED_CLASSES = {
+    "org/springframework/boot/SpringApplication.class",
+    "org/sqlite/JDBC.class",
+    "io/causalqa/server/nativeapi/SpringRuntime.class",
+    "io/causalqa/observation/nativeapi/NativeWorkflowTransport.class",
+    "META-INF/services/io.causalqa.observation.WorkflowTransport",
+    "META-INF/services/io.causalqa.server.HttpRuntimeFactory",
     "io/causalqa/cli/Main.class",
     "io/causalqa/observation/nativeapi/NativeOrderFlowTransport.class",
     "io/causalqa/observation/LiveOrderFlowJourney.class",

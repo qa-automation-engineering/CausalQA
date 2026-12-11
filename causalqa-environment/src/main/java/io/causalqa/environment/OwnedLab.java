@@ -17,6 +17,7 @@ import java.util.concurrent.*;
 
 /** Owns only the child processes it creates. SubscriptionFlow uses four independent service JVMs. */
 public final class OwnedLab implements AutoCloseable {
+    private static final SecureRandom TOKENS = new SecureRandom();
     private record Child(String role,Process process,BufferedWriter control,int port){}
     private final List<Child> children;
     private final Child gateway;
@@ -53,7 +54,7 @@ public final class OwnedLab implements AutoCloseable {
     }
     public static OwnedLab start(String fixture,FixtureMode mode,long seed)throws IOException,InterruptedException{
         if(!Set.of("orders","subscriptions").contains(fixture)||seed<0)throw new IllegalArgumentException("Unsupported owned fixture");
-        byte[] random=new byte[32];new SecureRandom().nextBytes(random);String token=HexFormat.of().formatHex(random);
+        byte[] random=new byte[32];TOKENS.nextBytes(random);String token=HexFormat.of().formatHex(random);
         List<Child> started=new ArrayList<>();
         try{
             Child gateway;

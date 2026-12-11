@@ -1,5 +1,7 @@
 # CausalQA engineering and user guide
 
+[User-defined HTTP/gRPC/SQL/Kafka workflows, contracts and minimization](workflows.md)
+
 ## 1. Purpose
 
 Compare business behavior rather than raw response strings. The decision is derived from typed observations, an explicit comparison policy and business invariants. Unknown or incomplete mandatory evidence blocks release.
