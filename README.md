@@ -4,9 +4,9 @@ Java 21 regression analysis for business workflows: execute identical scenarios,
 
 [Русский](README_RU.md) · [User and engineering guide](docs/guide.md) · [Scope and acceptance](docs/acceptance.md) · [Executed verification](docs/evidence/summary.json)
 
-**Development build 0.1.0.** Live execution supports the two bundled, isolated synthetic HTTP systems. SQL, Kafka, gRPC and trace observations can be imported for offline comparison; native connectors and the full OrderFlow integration are outside the verified build.
+**Development build 0.1.0.** The comparison engine executes two isolated synthetic HTTP systems. Native read-only PostgreSQL, Kafka and gRPC adapters collect fixed business observations from an explicitly authorized local OrderFlow lab. Trace imports are offline. Full OrderFlow replay, independent distributed SubscriptionFlow and the final acceptance gate remain open.
 
-**Executed verification:** 493 distinct cases, 1,479/1,479 successful executions across three complete implemented-scope runs; 30/30 controlled live defects detected; 30/30 permitted controls (12 live and 18 offline). [Verification report](docs/evidence/index.html).
+**Executed verification:** 489/489 unit checks in the dependency-resolved Maven baseline, 18/18 PostgreSQL checks and 16/16 combined Kafka/gRPC/SQL checks, including a clean control and an incomplete-refund regression. [Native evidence](docs/evidence/native-transports/summary.json) ? [Verified revision](docs/evidence/native-transports/provenance.json) ? [Hosted CI](https://github.com/qa-automation-engineering/CausalQA/actions/runs/48783631928). Earlier fixture regression evidence is retained separately in [the checkpoint report](docs/evidence/index.html).
 
 ## Run
 
@@ -38,7 +38,7 @@ The two synthetic domains cover commerce orders and subscription billing. Each f
 
 ## Build and verification
 
-Source distribution: JDK 21 and Python 3 are sufficient for the offline module compiler and verification runner.
+Source distribution: JDK 21 and Python 3 are sufficient for the offline core and fixture verification. Native adapters require the Maven package.
 
 ```sh
 python3 scripts/build.py
@@ -47,10 +47,10 @@ python3 scripts/regression.py --out verification-runs/regression-1
 python3 scripts/benchmark.py --no-build --out verification-runs/benchmark-1.json
 ```
 
-The build compiles 16 source modules independently with `-Xlint:all -Werror` and produces `build/causalqa.jar`. Maven reactor POMs and a JUnit bridge are provided, but the dependency-resolved Maven build, JaCoCo coverage, hosted CI and Jenkins have not been independently executed for this build.
+The build compiles 16 source modules independently with `-Xlint:all -Werror` and produces `build/causalqa.jar`. The dependency-resolved Maven reactor and first hosted validation have passed. Native connectors require the Maven package: `./mvnw -B package -DskipTests`. Aggregate coverage and Jenkins acceptance remain separate criteria.
 
 Use a new evidence directory for each run. See `docs/evidence/` for the actual verification results and exact source fingerprint.
 
 ## License and scope
 
-MIT. Only bundled synthetic fixtures are executed live. The offline importer never connects to an imported destination. No production capacity, universal defect-detection rate, or engineer-time savings are claimed.
+MIT. Live replay executes only bundled synthetic fixtures. Native OrderFlow observation uses fixed local read-only collectors. The offline importer never connects to an imported destination. No production capacity, universal defect-detection rate, or engineer-time savings are claimed.

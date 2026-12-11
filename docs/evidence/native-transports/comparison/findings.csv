@@ -1,0 +1,2 @@
+observation,path,type,allowed,baseline,candidate,reason
+"sql-payment:recorded","/refunded","VALUE","false","100","99","Value changed"

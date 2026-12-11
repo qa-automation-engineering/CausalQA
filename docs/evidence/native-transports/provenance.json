@@ -1,0 +1,20 @@
+{
+  "verifiedCommit": "dce8dda7791c0b7ed2750a2051cad8a2f4c2492d",
+  "mavenJarSha256": "ad4e3e3db871208074e4d2253644a3c5341600d91eb05c129f3d690140a5d4cc",
+  "scope": "Real disposable PostgreSQL, Kafka and gRPC with synthetic records; not the full OrderFlow application",
+  "files": {
+    "combined.json": "eca7d9a97286d70107aa31233c52eb6f4681edabed9c90f662152cf8c913db4f",
+    "comparison/baseline.json": "14f3743c544a6896459ffd5dc2ef64c2211192e0914b5cbfd08b2178e84bb5c0",
+    "comparison/candidate.json": "e04cb1ea7924d9c827102e47f4e8b376a01f550fd5531c947f58f57d0e5c4498",
+    "comparison/capture-provenance.json": "9c338ab279c3dd098c87d9a2dc89c1b19015db32203c4394496fc96c17ef12f1",
+    "comparison/comparison.json": "0e3e1d63151e670dcbca79ceea0cbd1f2761fc13d54afc17e480926e87d2e319",
+    "comparison/findings.csv": "2e7a93ca4a2fc896b4c02c3f50ca91f44983fc0f12b82f1d1536d7d1db85a58a",
+    "comparison/junit.xml": "ce8916c56094d295bae14cc9d27adf7f34ef6411b8f41fbd71a55bde64688c6f",
+    "comparison/manifest.json": "589b4b459c9ea9ffed8c5daebe7e95e042c7e07f3f9a09d74c9f472d47c96c75",
+    "comparison/policy.json": "b0cc9c9701f79acf95c2437b4f6e7cc90896178f66d935661087330e8aa40afe",
+    "comparison/report.html": "26a0d203e2cc7829bce4248b613dab8b283bcbee56cfdf8e964ce17f840abd26",
+    "comparison/scenario.json": "be108a3f2648f0c87455f5b6ad37e4514996dd3c90b1460445d2a414643a507d",
+    "postgresql.json": "8c2a83cd36268fe42a7c14cb3ff756323c767bf833b1a360afcef737c0c7b213",
+    "summary.json": "a5b8402d41c12c201c2cbcfaf71f34b2ac8d802013b4c0c534ee7f081c71739d"
+  }
+}

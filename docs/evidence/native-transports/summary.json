@@ -1,0 +1,7 @@
+{
+  "status": "PASS",
+  "checks": 16,
+  "cleanup": "PASS",
+  "kafkaVersion": "3.9.2",
+  "scope": "Actual PostgreSQL, Kafka, and gRPC transports on synthetic records; not the complete running OrderFlow application"
+}

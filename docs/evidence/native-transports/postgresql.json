@@ -1,0 +1,212 @@
+{
+  "status": "PASS",
+  "candidate": {
+    "finishedAt": "2026-12-11T12:27:47.437341300Z",
+    "stableServices": [
+      "delivery",
+      "inventory",
+      "notification",
+      "order",
+      "payment"
+    ],
+    "second": {
+      "delivery": {
+        "status": "CANCELLED"
+      },
+      "inventory": {
+        "quantity": 1,
+        "sku": "SKU-1",
+        "status": "RELEASED"
+      },
+      "notification": {
+        "count": 2,
+        "distinct_count": 2
+      },
+      "order": {
+        "delivery": "CANCELLED",
+        "payment": "REFUNDED",
+        "reservation": "RELEASED",
+        "status": "CANCELLED",
+        "version": 10
+      },
+      "payment": {
+        "captured": 100,
+        "refunded": 99,
+        "requested": 100,
+        "status": "REFUNDED"
+      }
+    },
+    "stable": true,
+    "startedAt": "2026-12-11T12:27:46.788058600Z",
+    "first": {
+      "delivery": {
+        "status": "CANCELLED"
+      },
+      "inventory": {
+        "quantity": 1,
+        "sku": "SKU-1",
+        "status": "RELEASED"
+      },
+      "notification": {
+        "count": 2,
+        "distinct_count": 2
+      },
+      "order": {
+        "delivery": "CANCELLED",
+        "payment": "REFUNDED",
+        "reservation": "RELEASED",
+        "status": "CANCELLED",
+        "version": 10
+      },
+      "payment": {
+        "captured": 100,
+        "refunded": 99,
+        "requested": 100,
+        "status": "REFUNDED"
+      }
+    }
+  },
+  "postgresVersion": "16.11",
+  "baseline": {
+    "finishedAt": "2026-12-11T12:27:46.786059800Z",
+    "stableServices": [
+      "delivery",
+      "inventory",
+      "notification",
+      "order",
+      "payment"
+    ],
+    "second": {
+      "delivery": {
+        "status": "CANCELLED"
+      },
+      "inventory": {
+        "quantity": 1,
+        "sku": "SKU-1",
+        "status": "RELEASED"
+      },
+      "notification": {
+        "count": 2,
+        "distinct_count": 2
+      },
+      "order": {
+        "delivery": "CANCELLED",
+        "payment": "REFUNDED",
+        "reservation": "RELEASED",
+        "status": "CANCELLED",
+        "version": 10
+      },
+      "payment": {
+        "captured": 100,
+        "refunded": 100,
+        "requested": 100,
+        "status": "REFUNDED"
+      }
+    },
+    "stable": true,
+    "startedAt": "2026-12-11T12:27:45.649172400Z",
+    "first": {
+      "delivery": {
+        "status": "CANCELLED"
+      },
+      "inventory": {
+        "quantity": 1,
+        "sku": "SKU-1",
+        "status": "RELEASED"
+      },
+      "notification": {
+        "count": 2,
+        "distinct_count": 2
+      },
+      "order": {
+        "delivery": "CANCELLED",
+        "payment": "REFUNDED",
+        "reservation": "RELEASED",
+        "status": "CANCELLED",
+        "version": 10
+      },
+      "payment": {
+        "captured": 100,
+        "refunded": 100,
+        "requested": 100,
+        "status": "REFUNDED"
+      }
+    }
+  },
+  "jdbcVersion": "42.7.15",
+  "checks": [
+    "stable-snapshots",
+    "five-services",
+    "order-state",
+    "inventory-state",
+    "delivery-state",
+    "captured-amount",
+    "baseline-full-refund",
+    "candidate-short-refund",
+    "notification-count",
+    "notification-uniqueness",
+    "missing-aggregate",
+    "reader-privileges-order",
+    "reader-privileges-inventory",
+    "reader-privileges-payment",
+    "reader-privileges-delivery",
+    "reader-privileges-notification",
+    "invalid-port",
+    "empty-password"
+  ],
+  "missing": {
+    "finishedAt": "2026-12-11T12:27:48.013386200Z",
+    "stableServices": [
+      "delivery",
+      "inventory",
+      "notification",
+      "order",
+      "payment"
+    ],
+    "second": {
+      "delivery": {},
+      "inventory": {},
+      "notification": {
+        "count": 0,
+        "distinct_count": 0
+      },
+      "order": {},
+      "payment": {}
+    },
+    "stable": true,
+    "startedAt": "2026-12-11T12:27:47.438065900Z",
+    "first": {
+      "delivery": {},
+      "inventory": {},
+      "notification": {
+        "count": 0,
+        "distinct_count": 0
+      },
+      "order": {},
+      "payment": {}
+    }
+  },
+  "collectorSha256": "6514787facb9d6ddf94b4c9cbc087b7e38ae925b0e723c9fa7bd80e947e06d49",
+  "testSourceSha256": "d1e698c8615cdce23878c1e95999dd116350151816c36866c97745607324e09e",
+  "jdbcJarSha256": "9776fca62dfc84f312d5c1aff9791f6f3cf56d518a8eca4a3a8dca7a95ef8881",
+  "orderflowCommit": "34e256f0830dfabd531586fa3ba5e1fe5c1ced03",
+  "migrationSha256": {
+    "services/order-service/src/main/resources/db/migration/V1__message_infrastructure.sql": "3d53a4a6f45260d04aaa1f0e1bc74a09f99cd9174dcfc85bac02b3580347a309",
+    "services/order-service/src/main/resources/db/migration/V2__orders.sql": "48aa855799597815c518d8e9397be011312563f0a57a77fac71d8ddd6383ee20",
+    "services/order-service/src/main/resources/db/migration/V3__dead_letter_recovery.sql": "8124f3bcff51e4267999c02f26db01ea8c42bef35721bac7df4a0f5f1375c62e",
+    "services/inventory-service/src/main/resources/db/migration/V1__message_infrastructure.sql": "3d53a4a6f45260d04aaa1f0e1bc74a09f99cd9174dcfc85bac02b3580347a309",
+    "services/inventory-service/src/main/resources/db/migration/V2__inventory.sql": "6b283f8dfd282571f65f2b6056d870e1f7e1c6c182099714f7a2c38a59c1eb7d",
+    "services/inventory-service/src/main/resources/db/migration/V3__dead_letter_recovery.sql": "8124f3bcff51e4267999c02f26db01ea8c42bef35721bac7df4a0f5f1375c62e",
+    "services/payment-service/src/main/resources/db/migration/V1__message_infrastructure.sql": "3d53a4a6f45260d04aaa1f0e1bc74a09f99cd9174dcfc85bac02b3580347a309",
+    "services/payment-service/src/main/resources/db/migration/V2__payment.sql": "61ab5cffee40380b9dd4fa421a126e3cc4ff78fbc8d4bffcc4081debf29d8705",
+    "services/payment-service/src/main/resources/db/migration/V3__dead_letter_recovery.sql": "8124f3bcff51e4267999c02f26db01ea8c42bef35721bac7df4a0f5f1375c62e",
+    "services/delivery-service/src/main/resources/db/migration/V1__message_infrastructure.sql": "3d53a4a6f45260d04aaa1f0e1bc74a09f99cd9174dcfc85bac02b3580347a309",
+    "services/delivery-service/src/main/resources/db/migration/V2__delivery.sql": "f9ee26c386e7006d6acc642133040ce96e81dc6846c970060fcde1d0f117b87d",
+    "services/delivery-service/src/main/resources/db/migration/V3__dead_letter_recovery.sql": "8124f3bcff51e4267999c02f26db01ea8c42bef35721bac7df4a0f5f1375c62e",
+    "services/notification-service/src/main/resources/db/migration/V1__message_infrastructure.sql": "3d53a4a6f45260d04aaa1f0e1bc74a09f99cd9174dcfc85bac02b3580347a309",
+    "services/notification-service/src/main/resources/db/migration/V2__notifications.sql": "a64a9b9960af79c7668c5b9188ca441805dc083cf59bdffb15a64851cfa2c1c7",
+    "services/notification-service/src/main/resources/db/migration/V3__dead_letter_recovery.sql": "8124f3bcff51e4267999c02f26db01ea8c42bef35721bac7df4a0f5f1375c62e"
+  },
+  "scope": "Live PostgreSQL transport and exact OrderFlow migrations with two independently seeded synthetic aggregate records; not a replay of the full OrderFlow application.",
+  "cleanup": "PASS"
+}
