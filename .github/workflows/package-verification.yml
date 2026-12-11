@@ -78,7 +78,7 @@ jobs:
           unzip -p package-artifact/package/CausalQA-portable.zip causalqa.jar > container-context/causalqa.jar
           cp infrastructure/Dockerfile container-context/Dockerfile
           docker build --tag causalqa-package:verification container-context
-          flags=(--rm --network none --read-only --memory 2g --cpus 2 --pids-limit 256 --tmpfs /tmp:rw,mode=1777 --tmpfs /data:rw,mode=1777)
+          flags=(--rm --network none --read-only --memory 2g --cpus 2 --pids-limit 256 --tmpfs /tmp:rw,exec,nosuid,nodev,mode=1777 --tmpfs /data:rw,mode=1777)
           docker run "${flags[@]}" causalqa-package:verification demo --fixture subscriptions --variant CLEAN > verification-runs/container/control.json
           set +e
           docker run "${flags[@]}" causalqa-package:verification demo --fixture orders --variant REFUND_SHORT > verification-runs/container/regression.json

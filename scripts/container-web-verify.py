@@ -23,7 +23,7 @@ def ready():
 created=False
 try:
  docker('volume','create',volume);created=True
- docker('run','--detach','--name',name,'--publish','127.0.0.1:18780:18780','--volume',volume+':/data','--read-only','--memory','2g','--cpus','2','--pids-limit','256','--tmpfs','/tmp:rw,mode=1777',a.image,'serve','--store','/data/runs','--container','owned-local-lab')
+ docker('run','--detach','--name',name,'--publish','127.0.0.1:18780:18780','--volume',volume+':/data','--read-only','--memory','2g','--cpus','2','--pids-limit','256','--tmpfs','/tmp:rw,exec,nosuid,nodev,mode=1777',a.image,'serve','--store','/data/runs','--container','owned-local-lab')
  token=ready();docker('exec',name,'java','-Xmx64m','-jar','/opt/causalqa/causalqa.jar','health')
  plan=json.loads(request('/api/plan',{'fixture':'orders','journey':'standard','seed':42}))
  job=json.loads(request('/api/jobs',{'scenario':plan['scenario'],'policy':plan['policy'],'variant':'REFUND_SHORT','environmentMode':'SEQUENTIAL'}))
