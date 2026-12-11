@@ -6,6 +6,7 @@
     <dependency><groupId>io.causalqa</groupId><artifactId>causalqa-core</artifactId><version>${project.version}</version></dependency>
     <dependency><groupId>io.causalqa</groupId><artifactId>causalqa-scenario</artifactId><version>${project.version}</version></dependency>
     <dependency><groupId>io.causalqa</groupId><artifactId>causalqa-classification</artifactId><version>${project.version}</version></dependency>
+    <dependency><groupId>org.postgresql</groupId><artifactId>postgresql</artifactId><version>42.7.15</version><scope>runtime</scope></dependency>
   </dependencies>
   
 </project>
