@@ -3,6 +3,8 @@ on:
   workflow_dispatch:
   pull_request:
     paths:
+      - '.github/workflows/publish-release.yml'
+      - 'scripts/release-readiness.py'
       - 'causalqa-*/**'
       - '**/pom.xml'
       - '.github/workflows/native-workflows.yml'
