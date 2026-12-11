@@ -13,7 +13,7 @@ The build is a usable development implementation of the comparison engine, not a
 | ≥400 checks | Executed catalog and detailed results; original per-category minima not all satisfied (notably live native adapters, UI and minimizer) |
 | Three complete repetitions | Full implemented-scope regression in fresh runner JVMs; see actual evidence |
 | Benchmarks | Actual synthetic algorithm measurements at 1k/10k/100k; no pre-approved production budgets or engineer-time experiment |
-| Coverage ≥85% lines / ≥75% branches | JaCoCo aggregate algorithmic coverage acceptance not closed |
+| Coverage ≥85% lines / ≥75% branches | Aggregate algorithmic core: 96.69% lines / 83.85% branches; combined thresholds pass. Whole application: 63.43% lines / 61.02% branches. Separate JVMs and native runs are outside this instrumentation; see coverage summary. |
 | Web / CLI | Functional local browser workspace and CLI; original Spring Boot/React stack and all 13 planned sections not complete |
 | Maven, wrapper, Docker, Jenkins, CI | Official Maven Wrapper, real Maven build and hosted validation passed; five workflows and Jenkinsfile provided; Docker and Jenkins acceptance not executed |
 | Portable package | Java JAR, launchers, examples and reports; requires installed Java 21 |

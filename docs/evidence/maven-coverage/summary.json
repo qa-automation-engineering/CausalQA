@@ -1,0 +1,479 @@
+{
+  "scope": "JaCoCo aggregate from full Maven JUnit bridge; child fixture JVMs and separately launched native transports are not instrumented by this report",
+  "testedCommit": "c85229b05780d7ccc09054657a27b48ea784519d",
+  "tests": {
+    "tests": 539,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "jacocoVersion": "0.8.13",
+  "algorithmicCoreModules": [
+    "causalqa-core",
+    "causalqa-scenario",
+    "causalqa-diff",
+    "causalqa-invariants",
+    "causalqa-causality",
+    "causalqa-classification",
+    "causalqa-replay",
+    "causalqa-minimizer"
+  ],
+  "algorithmicCore": {
+    "LINE": {
+      "covered": 292,
+      "missed": 10,
+      "percent": 96.69
+    },
+    "BRANCH": {
+      "covered": 924,
+      "missed": 178,
+      "percent": 83.85
+    },
+    "INSTRUCTION": {
+      "covered": 8329,
+      "missed": 715,
+      "percent": 92.09
+    }
+  },
+  "wholeApplication": {
+    "LINE": {
+      "covered": 633,
+      "missed": 365,
+      "percent": 63.43
+    },
+    "BRANCH": {
+      "covered": 1221,
+      "missed": 780,
+      "percent": 61.02
+    },
+    "INSTRUCTION": {
+      "covered": 15979,
+      "missed": 8320,
+      "percent": 65.76
+    }
+  },
+  "coreThresholds": {
+    "LINE": 85,
+    "BRANCH": 75
+  },
+  "coreThresholdPass": true,
+  "modules": {
+    "causalqa-cli": {
+      "INSTRUCTION": {
+        "covered": 499,
+        "missed": 886
+      },
+      "BRANCH": {
+        "covered": 32,
+        "missed": 41
+      },
+      "LINE": {
+        "covered": 18,
+        "missed": 11
+      },
+      "COMPLEXITY": {
+        "covered": 23,
+        "missed": 31
+      },
+      "METHOD": {
+        "covered": 8,
+        "missed": 2
+      },
+      "CLASS": {
+        "covered": 1,
+        "missed": 0
+      }
+    },
+    "causalqa-application": {
+      "INSTRUCTION": {
+        "covered": 305,
+        "missed": 118
+      },
+      "BRANCH": {
+        "covered": 17,
+        "missed": 21
+      },
+      "LINE": {
+        "covered": 21,
+        "missed": 0
+      },
+      "COMPLEXITY": {
+        "covered": 14,
+        "missed": 19
+      },
+      "METHOD": {
+        "covered": 12,
+        "missed": 1
+      },
+      "CLASS": {
+        "covered": 4,
+        "missed": 0
+      }
+    },
+    "causalqa-core": {
+      "INSTRUCTION": {
+        "covered": 1988,
+        "missed": 173
+      },
+      "BRANCH": {
+        "covered": 233,
+        "missed": 47
+      },
+      "LINE": {
+        "covered": 73,
+        "missed": 4
+      },
+      "COMPLEXITY": {
+        "covered": 149,
+        "missed": 48
+      },
+      "METHOD": {
+        "covered": 50,
+        "missed": 1
+      },
+      "CLASS": {
+        "covered": 7,
+        "missed": 0
+      }
+    },
+    "causalqa-scenario": {
+      "INSTRUCTION": {
+        "covered": 1207,
+        "missed": 25
+      },
+      "BRANCH": {
+        "covered": 102,
+        "missed": 10
+      },
+      "LINE": {
+        "covered": 44,
+        "missed": 0
+      },
+      "COMPLEXITY": {
+        "covered": 67,
+        "missed": 10
+      },
+      "METHOD": {
+        "covered": 20,
+        "missed": 0
+      },
+      "CLASS": {
+        "covered": 6,
+        "missed": 0
+      }
+    },
+    "causalqa-classification": {
+      "INSTRUCTION": {
+        "covered": 1766,
+        "missed": 209
+      },
+      "BRANCH": {
+        "covered": 205,
+        "missed": 51
+      },
+      "LINE": {
+        "covered": 61,
+        "missed": 0
+      },
+      "COMPLEXITY": {
+        "covered": 115,
+        "missed": 52
+      },
+      "METHOD": {
+        "covered": 38,
+        "missed": 1
+      },
+      "CLASS": {
+        "covered": 6,
+        "missed": 0
+      }
+    },
+    "causalqa-evidence": {
+      "INSTRUCTION": {
+        "covered": 1147,
+        "missed": 64
+      },
+      "BRANCH": {
+        "covered": 65,
+        "missed": 19
+      },
+      "LINE": {
+        "covered": 28,
+        "missed": 1
+      },
+      "COMPLEXITY": {
+        "covered": 46,
+        "missed": 18
+      },
+      "METHOD": {
+        "covered": 21,
+        "missed": 1
+      },
+      "CLASS": {
+        "covered": 3,
+        "missed": 0
+      }
+    },
+    "causalqa-fixtures": {
+      "INSTRUCTION": {
+        "covered": 248,
+        "missed": 2470
+      },
+      "BRANCH": {
+        "covered": 0,
+        "missed": 168
+      },
+      "LINE": {
+        "covered": 12,
+        "missed": 69
+      },
+      "COMPLEXITY": {
+        "covered": 5,
+        "missed": 129
+      },
+      "METHOD": {
+        "covered": 5,
+        "missed": 45
+      },
+      "CLASS": {
+        "covered": 4,
+        "missed": 4
+      }
+    },
+    "causalqa-observation": {
+      "INSTRUCTION": {
+        "covered": 3019,
+        "missed": 3575
+      },
+      "BRANCH": {
+        "covered": 129,
+        "missed": 313
+      },
+      "LINE": {
+        "covered": 151,
+        "missed": 270
+      },
+      "COMPLEXITY": {
+        "covered": 85,
+        "missed": 232
+      },
+      "METHOD": {
+        "covered": 45,
+        "missed": 51
+      },
+      "CLASS": {
+        "covered": 9,
+        "missed": 9
+      }
+    },
+    "causalqa-plans": {
+      "INSTRUCTION": {
+        "covered": 1658,
+        "missed": 50
+      },
+      "BRANCH": {
+        "covered": 10,
+        "missed": 0
+      },
+      "LINE": {
+        "covered": 69,
+        "missed": 0
+      },
+      "COMPLEXITY": {
+        "covered": 14,
+        "missed": 1
+      },
+      "METHOD": {
+        "covered": 9,
+        "missed": 1
+      },
+      "CLASS": {
+        "covered": 3,
+        "missed": 0
+      }
+    },
+    "causalqa-server": {
+      "INSTRUCTION": {
+        "covered": 480,
+        "missed": 358
+      },
+      "BRANCH": {
+        "covered": 28,
+        "missed": 22
+      },
+      "LINE": {
+        "covered": 24,
+        "missed": 3
+      },
+      "COMPLEXITY": {
+        "covered": 15,
+        "missed": 20
+      },
+      "METHOD": {
+        "covered": 8,
+        "missed": 0
+      },
+      "CLASS": {
+        "covered": 1,
+        "missed": 0
+      }
+    },
+    "causalqa-diff": {
+      "INSTRUCTION": {
+        "covered": 1132,
+        "missed": 35
+      },
+      "BRANCH": {
+        "covered": 159,
+        "missed": 24
+      },
+      "LINE": {
+        "covered": 38,
+        "missed": 1
+      },
+      "COMPLEXITY": {
+        "covered": 90,
+        "missed": 24
+      },
+      "METHOD": {
+        "covered": 18,
+        "missed": 0
+      },
+      "CLASS": {
+        "covered": 7,
+        "missed": 0
+      }
+    },
+    "causalqa-causality": {
+      "INSTRUCTION": {
+        "covered": 371,
+        "missed": 3
+      },
+      "BRANCH": {
+        "covered": 34,
+        "missed": 0
+      },
+      "LINE": {
+        "covered": 10,
+        "missed": 1
+      },
+      "COMPLEXITY": {
+        "covered": 25,
+        "missed": 1
+      },
+      "METHOD": {
+        "covered": 8,
+        "missed": 1
+      },
+      "CLASS": {
+        "covered": 3,
+        "missed": 0
+      }
+    },
+    "causalqa-invariants": {
+      "INSTRUCTION": {
+        "covered": 839,
+        "missed": 21
+      },
+      "BRANCH": {
+        "covered": 88,
+        "missed": 9
+      },
+      "LINE": {
+        "covered": 22,
+        "missed": 1
+      },
+      "COMPLEXITY": {
+        "covered": 67,
+        "missed": 10
+      },
+      "METHOD": {
+        "covered": 19,
+        "missed": 1
+      },
+      "CLASS": {
+        "covered": 4,
+        "missed": 0
+      }
+    },
+    "causalqa-replay": {
+      "INSTRUCTION": {
+        "covered": 549,
+        "missed": 81
+      },
+      "BRANCH": {
+        "covered": 48,
+        "missed": 16
+      },
+      "LINE": {
+        "covered": 26,
+        "missed": 2
+      },
+      "COMPLEXITY": {
+        "covered": 27,
+        "missed": 16
+      },
+      "METHOD": {
+        "covered": 11,
+        "missed": 0
+      },
+      "CLASS": {
+        "covered": 3,
+        "missed": 0
+      }
+    },
+    "causalqa-minimizer": {
+      "INSTRUCTION": {
+        "covered": 477,
+        "missed": 168
+      },
+      "BRANCH": {
+        "covered": 55,
+        "missed": 21
+      },
+      "LINE": {
+        "covered": 18,
+        "missed": 1
+      },
+      "COMPLEXITY": {
+        "covered": 30,
+        "missed": 21
+      },
+      "METHOD": {
+        "covered": 11,
+        "missed": 2
+      },
+      "CLASS": {
+        "covered": 3,
+        "missed": 0
+      }
+    },
+    "causalqa-environment": {
+      "INSTRUCTION": {
+        "covered": 294,
+        "missed": 84
+      },
+      "BRANCH": {
+        "covered": 16,
+        "missed": 18
+      },
+      "LINE": {
+        "covered": 18,
+        "missed": 1
+      },
+      "COMPLEXITY": {
+        "covered": 6,
+        "missed": 17
+      },
+      "METHOD": {
+        "covered": 6,
+        "missed": 0
+      },
+      "CLASS": {
+        "covered": 1,
+        "missed": 0
+      }
+    }
+  },
+  "jacocoXmlSha256": "dd6338188982044e16d4bab1fb6ecda0d12456b4198d132259af9a9fc2482332"
+}
