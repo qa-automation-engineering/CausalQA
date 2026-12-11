@@ -90,7 +90,7 @@ jobs:
           p=pathlib.Path('verification-runs/container')
           a=json.loads((p/'control.json').read_text())
           b=json.loads((p/'regression.json').read_text())
-          assert a['status']=='PASS' and a['releaseAllowed'] is True and a['complete'] is True
+          assert a['status'] in {'PASS','EXPECTED_CHANGE'} and a['releaseAllowed'] is True and a['complete'] is True and not a['signatures']
           assert b['status']=='REGRESSION' and b['releaseAllowed'] is False and b['complete'] is True
           assert 'invariant|compensated-money' in b['signatures']
           (p/'summary.json').write_text(json.dumps({'status':'PASS','sourceCommit':os.environ['GITHUB_SHA'],'cleanControl':a,'controlledRegression':b,'network':'none','scope':'Native packaged JAR in a real disposable Linux container'},indent=2)+'\n')

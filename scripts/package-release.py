@@ -121,8 +121,11 @@ def check_manifest(bundle, expected):
         if sha(bundle / name) != digest:
             raise RuntimeError("Report checksum mismatch: " + name)
     c = json.loads((bundle / "comparison.json").read_text(encoding="utf-8"))
-    if c["status"] != expected or c["complete"] is not True:
-        raise RuntimeError("Unexpected comparison status")
+    allowed = {"PASS", "EXPECTED_CHANGE"} if expected == "PASS" else {"REGRESSION"}
+    if c["status"] not in allowed or c["complete"] is not True:
+        raise RuntimeError(f"Unexpected comparison status: {c['status']} (expected {expected})")
+    if expected == "PASS" and (c["signatures"] or any(x["verdict"]!="PASS" for x in c["baselineChecks"]+c["candidateChecks"])):
+        raise RuntimeError("Permitted comparison has an unsatisfied business oracle")
     if c["releaseAllowed"] != (expected == "PASS"):
         raise RuntimeError("Incorrect release decision")
     return c
@@ -201,7 +204,7 @@ def smoke(archive, commit, out):
             checks.extend(("comparison-" + expected.lower(), "recomputed-gate-" + expected.lower(), "four-report-formats-" + expected.lower()))
         browser_server(root, checks)
         history = json.loads(cli(root, "history", "--store", "smoke-runs"))
-        if {c["status"] for c in history} != {"PASS", "REGRESSION"}:
+        if len(history)!=2 or sum(c["status"] in {"PASS","EXPECTED_CHANGE"} for c in history)!=1 or sum(c["status"]=="REGRESSION" for c in history)!=1:
             raise RuntimeError("Unexpected clean-install history")
         checks.append("persistent-history")
         # Save normalized reports only, not the random local server session.
