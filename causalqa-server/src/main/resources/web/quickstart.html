@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>First run — CausalQA</title><link rel="stylesheet" href="/styles.css"></head><body><main class="quickstart"><a href="/">← Return to CausalQA</a><h1>CausalQA: first run</h1>
+<p><a href="/quickstart/ru">По-русски</a> · <a href="https://github.com/qa-automation-engineering/CausalQA/blob/main/docs/guide.md">Detailed guide</a> · <a href="https://github.com/qa-automation-engineering/CausalQA/blob/main/docs/workflows.md">Connect an application</a></p>
+<h2>Start the application</h2>
+<p>Install Java 21 and extract <strong>CausalQA-portable.zip</strong> into a writable folder. Open a terminal in that folder:</p>
+<pre><code>
+java -jar causalqa.jar serve
+
+</code></pre>
+<p>Open the URL printed in the terminal, normally <strong>http://127.0.0.1:18780</strong>. Keep the terminal running. Stop the application with <strong>Ctrl+C</strong>.</p>
+<p>Windows PowerShell also supports <code>.Start-CausalQA.ps1</code>. Linux supports <code>./start.sh</code>. If port 18780 is occupied, use <code>java -jar causalqa.jar serve --port 0</code> and open the assigned address printed in the terminal. Java 21 must be selected by <code>JAVA_HOME</code> or <code>java -version</code>.</p>
+<h2>Detect the included refund defect</h2>
+<p class="step">1. Open <strong>Comparison</strong>. Leave <strong>Commerce / orders</strong>, seed <strong>42</strong> and <strong>Refund short (defect)</strong> selected.</p>
+<p class="step">2. Select <strong>Run comparison</strong>. Wait for <strong>Comparison saved</strong>.</p>
+<p class="step">3. <strong>REGRESSION / Release blocked</strong> means the candidate violated a business rule. The example deliberately refunds too little money.</p>
+<p class="step">4. Read <strong>Behavior differences</strong> and the <strong>compensated-money</strong> failure under <strong>Business invariants</strong>. <strong>First observed divergence</strong> shows the earliest divergent observations in the declared dependency graph.</p>
+<p class="step">5. Select <strong>Open offline report</strong>, or download HTML, JSON, CSV or JUnit XML. The HTML export opens after the application stops.</p>
+<p>The decision and counts describe the complete comparison. A visible search filter narrows displayed rows only. Select <strong>Clear search</strong> to restore the findings.</p>
+<h2>Compare a clean control</h2>
+<p>Choose <strong>Clean control</strong>, then <strong>Run comparison</strong>. A complete permitted comparison shows <strong>PASS</strong> or <strong>EXPECTED_CHANGE / Release allowed</strong>. Changing the candidate clears the previous decision.</p>
+<p>Changing the seed requires <strong>Load plan</strong>. The Run button stays disabled until the new seed is applied. Loading a generated plan replaces the scenario and policy; save edits first.</p>
+<h2>Reproduce and save</h2>
+<p>Run the refund defect again. Select signature <strong>invariant|compensated-money</strong>, then <strong>Minimize</strong>. Wait for <strong>fresh reproduction verified</strong> and open the reduced-run evidence. The reduced scenario preserves the selected failure and its prerequisites; the search is bounded.</p>
+<p>In <strong>Projects</strong>, enter a name and select <strong>Save current plan</strong>. <strong>Open</strong> restores its validated scenario and policy. <strong>Run history → Inspect</strong> opens saved comparison evidence. Projects, jobs and evidence remain in the selected store after restarting; the editor's unsaved changes do not.</p>
+<h2>CLI and CI</h2>
+<pre><code>
+java -jar causalqa.jar demo --fixture orders --variant CLEAN --store demo-results
+
+java -jar causalqa.jar demo --fixture orders --variant REFUND_SHORT --store demo-results
+
+</code></pre>
+<p>The JSON result includes an absolute <code>reportPath</code>; open that file. Exit codes: <strong>0</strong> allowed/success; <strong>2</strong> confirmed regression; <strong>3</strong> blocked, incomplete or invalid; <strong>4</strong> infrastructure/evidence error. A regression example exits 2 because the release gate detected its deliberate defect.</p>
+<h2>Your own application</h2>
+<p>Use <strong>Environments → User workflow</strong> to configure both local test environments, then edit and validate the scenario and policy. Confirm ownership before execution: workflows may modify synthetic test data. Follow <a href="https://github.com/qa-automation-engineering/CausalQA/blob/main/docs/workflows.md">workflows.md</a> for supported operations, resets, observations and limits. Built-in examples run without Docker; PostgreSQL/Kafka integration labs have separate prerequisites.</p></main></body></html>

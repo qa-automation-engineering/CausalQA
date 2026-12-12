@@ -1,8 +1,8 @@
-name: Publish verified CausalQA 1.0.0
+name: Publish verified CausalQA 1.0.1
 on:
   workflow_dispatch:
   push:
-    branches: [publish-v1.0]
+    branches: [publish-v1.0.1]
 permissions:
   contents: write
   actions: read
@@ -46,7 +46,7 @@ jobs:
           set -euo pipefail
           mkdir verification-runs/release/assets
           cp verification-runs/release/package/CausalQA-portable.zip verification-runs/release/assets/
-          cp causalqa-cli/target/causalqa-cli-1.0.0.jar verification-runs/release/assets/causalqa-1.0.0.jar
+          cp causalqa-cli/target/causalqa-cli-1.0.1.jar verification-runs/release/assets/causalqa-1.0.1.jar
           python - <<'PY'
           import hashlib,pathlib,zipfile
           root=pathlib.Path('verification-runs/release')
@@ -58,8 +58,9 @@ jobs:
           assets=root/'assets'
           (assets/'SHA256SUMS').write_text(''.join(hashlib.sha256(p.read_bytes()).hexdigest()+'  '+p.name+'\n' for p in sorted(assets.iterdir()) if p.is_file()))
           PY
-          gh api "repos/$GITHUB_REPOSITORY/git/refs" -f ref=refs/tags/v1.0.0 -f sha="$GITHUB_SHA" > verification-runs/release/tag.json
-          gh release create v1.0.0 verification-runs/release/assets/* --verify-tag --title "CausalQA 1.0.0" --notes-file docs/release-1.0.0.md --latest
+          python scripts/release-notes.py
+          gh api "repos/$GITHUB_REPOSITORY/git/refs" -f ref=refs/tags/v1.0.1 -f sha="$GITHUB_SHA" > verification-runs/release/tag.json
+          gh release create v1.0.1 verification-runs/release/assets/* --verify-tag --title "CausalQA 1.0.1" --notes-file verification-runs/release/release-notes.md --latest
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:

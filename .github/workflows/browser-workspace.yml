@@ -13,7 +13,19 @@ permissions:
   contents: read
 jobs:
   browser:
-    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: linux
+            os: ubuntu-24.04
+            channel: chromium
+          - platform: windows
+            os: windows-2025
+            channel: chrome
+    runs-on: ${{ matrix.os }}
+    env:
+      PYTHONUTF8: '1'
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
@@ -36,12 +48,19 @@ jobs:
         working-directory: web-ui
       - run: git diff --exit-code -- causalqa-server/src/main/resources/web/app.js
       - run: python -m pip install playwright==1.58.0
-      - run: python -m playwright install --with-deps chromium
-      - run: ./mvnw -B -ntp -DskipTests=true package
-      - run: python scripts/browser-verify.py --channel chromium --jar causalqa-cli/target/causalqa-cli-1.0.0.jar --out verification-runs/browser
+      - if: runner.os == 'Linux'
+        run: python -m playwright install --with-deps chromium
+      - shell: bash
+        run: |
+          if [ "$RUNNER_OS" = Windows ]; then
+            ./mvnw.cmd -B -ntp -DskipTests=true package
+          else
+            ./mvnw -B -ntp -DskipTests=true package
+          fi
+      - run: python scripts/browser-verify.py --channel ${{ matrix.channel }} --jar causalqa-cli/target/causalqa-cli-1.0.1.jar --out verification-runs/browser
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
-          name: browser-workspace-evidence
+          name: browser-workspace-evidence-${{ matrix.platform }}
           path: verification-runs/browser
           if-no-files-found: warn

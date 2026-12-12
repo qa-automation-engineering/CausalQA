@@ -7,7 +7,7 @@ CausalQA выполняет один сценарий на исходной ве
 [![Проверки](https://github.com/qa-automation-engineering/CausalQA/actions/workflows/validation.yml/badge.svg)](https://github.com/qa-automation-engineering/CausalQA/actions/workflows/validation.yml)
 [![Дистрибутив](https://github.com/qa-automation-engineering/CausalQA/actions/workflows/package-verification.yml/badge.svg)](https://github.com/qa-automation-engineering/CausalQA/actions/workflows/package-verification.yml)
 
-[Скачать 1.0.0](https://github.com/qa-automation-engineering/CausalQA/releases/tag/v1.0.0) · [English](README.md) · [Руководство](docs/guide.md) · [Подключить сценарий](docs/workflows.md) · [Результаты проверок](docs/verification-1.0.0.md) · [Сайт](https://qa-automation-engineering.github.io/CausalQA/)
+[Скачать 1.0.1](https://github.com/qa-automation-engineering/CausalQA/releases/tag/v1.0.1) · [English](README.md) · [Первый запуск](docs/quickstart_RU.md) · [Руководство](docs/guide.md) · [Подключить сценарий](docs/workflows.md) · [Результаты проверок](docs/verification-1.0.0.md) · [Сайт](https://qa-automation-engineering.github.io/CausalQA/)
 
 ![Рабочий интерфейс CausalQA: обнаруженная ошибка возврата, точные финансовые различия и блокировка выпуска](docs/images/workspace.png)
 
@@ -27,7 +27,7 @@ CausalQA выполняет заданный сценарий в двух изо
 java -jar causalqa.jar serve
 ```
 
-Откройте **http://127.0.0.1:18780**. В Windows также можно запустить `Start-CausalQA.ps1`, в Linux — `./start.sh`.
+Откройте **http://127.0.0.1:18780**. Нажмите **Run comparison**, чтобы обнаружить намеренно внесённую ошибку возврата; выберите **Clean control** для проверки исправного варианта. [Пошаговая инструкция](docs/quickstart_RU.md). В Windows также можно запустить `Start-CausalQA.ps1`, в Linux — `./start.sh`.
 
 Полный эксперимент через CLI:
 
@@ -39,7 +39,7 @@ java -jar causalqa.jar demo --fixture orders --variant CLEAN --store demo-result
 java -jar causalqa.jar demo --fixture orders --variant REFUND_SHORT --store demo-results
 ```
 
-Вторая команда успешно обнаруживает дефект. Ненулевой код позволяет блокировать выпуск в CI. Сохранённый `report.html` находится в каталоге результата и открывается после остановки тестовых сервисов. Отдельный JAR из релиза называется `causalqa-1.0.0.jar`.
+Вторая команда успешно обнаруживает дефект. Ненулевой код позволяет блокировать выпуск в CI. Полный путь к `report.html` указан в поле `reportPath` JSON-ответа и открывается после остановки тестовых сервисов. Отдельный JAR из релиза называется `causalqa-1.0.1.jar`.
 
 ## Что реализовано
 
@@ -74,7 +74,9 @@ flowchart TD
 
 ## Проверки и подтверждение результата
 
-Релиз **1.0.0 прошёл семь приёмочных workflow** для проверенной версии исходного кода.
+В **1.0.1** добавлены понятный первый запуск, сброс решения при изменении настроек, исправление ввода параметров отображения и приёмка скачивания отчётов. [Проверки этой версии](docs/verification-1.0.1.md) приложены к релизу. Публикация требует прохождения семи приёмочных workflow для точного дерева объединённого кода.
+
+Следующие измерения относятся к **1.0.0**, прошедшей семь проверок:
 
 | Проверка | Зафиксированный результат |
 | --- | --- |

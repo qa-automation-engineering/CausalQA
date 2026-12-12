@@ -7,7 +7,7 @@ CausalQA runs the same workflow against a reference backend version (baseline) a
 [![Verification](https://github.com/qa-automation-engineering/CausalQA/actions/workflows/validation.yml/badge.svg)](https://github.com/qa-automation-engineering/CausalQA/actions/workflows/validation.yml)
 [![Portable distribution](https://github.com/qa-automation-engineering/CausalQA/actions/workflows/package-verification.yml/badge.svg)](https://github.com/qa-automation-engineering/CausalQA/actions/workflows/package-verification.yml)
 
-[Download 1.0.0](https://github.com/qa-automation-engineering/CausalQA/releases/tag/v1.0.0) · [Русский](README_RU.md) · [User guide](docs/guide.md) · [Connect a workflow](docs/workflows.md) · [Verification](docs/verification-1.0.0.md) · [Website](https://qa-automation-engineering.github.io/CausalQA/)
+[Download 1.0.1](https://github.com/qa-automation-engineering/CausalQA/releases/tag/v1.0.1) · [Русский](README_RU.md) · [First run](docs/quickstart.md) · [User guide](docs/guide.md) · [Connect a workflow](docs/workflows.md) · [Verification](docs/verification-1.0.0.md) · [Website](https://qa-automation-engineering.github.io/CausalQA/)
 
 ![CausalQA workspace showing a detected refund regression, exact financial differences and a blocked release decision](docs/images/workspace.png)
 
@@ -27,7 +27,7 @@ Install **Java 21**, extract **CausalQA-portable.zip** from the release, then st
 java -jar causalqa.jar serve
 ```
 
-Open **http://127.0.0.1:18780**. Windows users can run `Start-CausalQA.ps1`; Linux users can run `./start.sh`.
+Open **http://127.0.0.1:18780**. Select **Run comparison** to detect the included deliberate refund error; choose **Clean control** for a permitted comparison. [Step-by-step walkthrough](docs/quickstart.md). Windows users can run `Start-CausalQA.ps1`; Linux users can run `./start.sh`.
 
 For a complete CLI experiment:
 
@@ -39,7 +39,7 @@ java -jar causalqa.jar demo --fixture orders --variant CLEAN --store demo-result
 java -jar causalqa.jar demo --fixture orders --variant REFUND_SHORT --store demo-results
 ```
 
-The second command succeeds as a defect-detection experiment. Its nonzero exit code can block a CI release. Open the saved `report.html` in the printed evidence bundle; reports remain usable after the tested services stop. The standalone release JAR is named `causalqa-1.0.0.jar`.
+The second command succeeds as a defect-detection experiment. Its nonzero exit code can block a CI release. Open the absolute `reportPath` printed in the JSON result; reports remain usable after the tested services stop. The standalone release JAR is named `causalqa-1.0.1.jar`.
 
 ## Engineering capabilities
 
@@ -74,7 +74,9 @@ Sixteen Java modules separate the model, scenario compiler, execution, compariso
 
 ## Verification you can inspect
 
-Release **1.0.0 passed seven hosted acceptance workflows** for the accepted source tree.
+Release **1.0.1** includes first-run guidance, configuration/result isolation, corrected display preferences and real download acceptance. Its [source-bound verification](docs/verification-1.0.1.md) is attached to the release. Publication requires all seven hosted acceptance workflows to pass for the exact merged source tree.
+
+The following measurements belong to **1.0.0**, which passed the seven gates:
 
 | Check | Recorded result |
 | --- | --- |

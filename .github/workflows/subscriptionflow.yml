@@ -32,7 +32,7 @@ jobs:
         with:
           python-version: '3.12'
       - run: ./mvnw -B -ntp -DskipTests=true package
-      - run: python demos/subscriptionflow/verify.py --jar causalqa-cli/target/causalqa-cli-1.0.0.jar --out verification-runs/subscriptionflow
+      - run: python demos/subscriptionflow/verify.py --jar causalqa-cli/target/causalqa-cli-1.0.1.jar --out verification-runs/subscriptionflow
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
