@@ -56,7 +56,7 @@ def main():
     ET.ElementTree(normalized).write(out/"junit.xml",encoding="utf-8",xml_declaration=True)
     # JaCoCo records source filenames and counters, not local environment values.
     shutil.copyfile(coverage,out/"jacoco.xml")
-    jar=cli/"causalqa-cli-1.0.0.jar"
+    jar=cli/"causalqa-cli-1.0.1.jar"
     summary={"status":"PASS","sourceCommit":commit,"profile":"full","tests":numbers,
              "algorithmicCore":core,"algorithmicCoreModules":list(CORE),"wholeApplication":whole,
              "coverageScope":"Aggregate Maven JUnit JVM; child fixture processes and separate native acceptance runs are not included.",

@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Первый запуск — CausalQA</title><link rel="stylesheet" href="/styles.css"></head><body><main class="quickstart"><a href="/">← Вернуться в CausalQA</a><h1>CausalQA: первый запуск</h1>
+<p><a href="/quickstart">English</a> · <a href="https://github.com/qa-automation-engineering/CausalQA/blob/main/docs/guide.md">Подробное руководство</a> · <a href="https://github.com/qa-automation-engineering/CausalQA/blob/main/docs/workflows.md">Подключение приложения</a></p>
+<h2>Запуск</h2>
+<p>Установите Java 21 и распакуйте <strong>CausalQA-portable.zip</strong> в папку с правом записи. Откройте в этой папке терминал:</p>
+<pre><code>
+java -jar causalqa.jar serve
+
+</code></pre>
+<p>Откройте адрес из терминала, обычно <strong>http://127.0.0.1:18780</strong>. Оставьте терминал работающим. Для остановки нажмите <strong>Ctrl+C</strong>.</p>
+<p>В Windows PowerShell также доступна команда <code>.\Start-CausalQA.ps1</code>, в Linux — <code>./start.sh</code>. Если порт 18780 занят, запустите <code>java -jar causalqa.jar serve --port 0</code> и откройте назначенный адрес из терминала. Java 21 должна быть выбрана через <code>JAVA_HOME</code> или отображаться в <code>java -version</code>.</p>
+<h2>Найти намеренно внесённую ошибку возврата</h2>
+<p class="step">1. Откройте <strong>Comparison</strong>. Оставьте <strong>Commerce / orders</strong>, seed <strong>42</strong> и <strong>Refund short (defect)</strong>.</p>
+<p class="step">2. Нажмите <strong>Run comparison</strong>. Дождитесь <strong>Comparison saved</strong>.</p>
+<p class="step">3. <strong>REGRESSION / Release blocked</strong> означает нарушение бизнес-правила в новой версии. В этом примере специально возвращается недостаточная сумма.</p>
+<p class="step">4. В <strong>Behavior differences</strong> видны отличия, в <strong>Business invariants</strong> — нарушение <strong>compensated-money</strong>. Раздел <strong>First observed divergence</strong> показывает первые расходящиеся наблюдения в заданном графе зависимостей.</p>
+<p class="step">5. Нажмите <strong>Open offline report</strong> или скачайте HTML, JSON, CSV, JUnit XML. Скачанный HTML открывается и после остановки приложения.</p>
+<p>Решение и счётчики относятся ко всему сравнению. Поисковый фильтр сужает только отображаемые строки. Нажмите <strong>Clear search</strong>, чтобы снова увидеть все различия.</p>
+<h2>Проверить исправный вариант</h2>
+<p>Выберите <strong>Clean control</strong> и нажмите <strong>Run comparison</strong>. Полное сравнение с допустимым результатом покажет <strong>PASS</strong> или <strong>EXPECTED_CHANGE / Release allowed</strong>. При смене варианта прежнее решение сбрасывается.</p>
+<p>После изменения seed нажмите <strong>Load plan</strong>. До применения нового значения запуск недоступен. Загрузка плана заменяет сценарий и политику: предварительно сохраните свои изменения.</p>
+<h2>Воспроизвести и сохранить</h2>
+<p>Снова запустите вариант с ошибкой возврата. Выберите сигнатуру <strong>invariant|compensated-money</strong> и нажмите <strong>Minimize</strong>. Дождитесь <strong>fresh reproduction verified</strong> и откройте доказательства сокращённого прогона. Сохраняются выбранная ошибка и её зависимости; поиск ограничен бюджетом.</p>
+<p>В <strong>Projects</strong> введите имя и нажмите <strong>Save current plan</strong>. Кнопка <strong>Open</strong> восстановит проверенные сценарий и политику. <strong>Run history → Inspect</strong> открывает сохранённый результат. Проекты, задания и доказательства остаются в выбранном хранилище после перезапуска; несохранённые правки редактора теряются.</p>
+<h2>CLI и CI</h2>
+<pre><code>
+java -jar causalqa.jar demo --fixture orders --variant CLEAN --store demo-results
+
+java -jar causalqa.jar demo --fixture orders --variant REFUND_SHORT --store demo-results
+
+</code></pre>
+<p>JSON-ответ содержит полный путь <strong>reportPath</strong>: откройте этот файл. Коды завершения: <strong>0</strong> — успех/выпуск разрешён; <strong>2</strong> — подтверждённая регрессия; <strong>3</strong> — блокировка, неполные или некорректные данные; <strong>4</strong> — ошибка инфраструктуры/доказательств. В примере код 2 означает, что инструмент обнаружил специально внесённый дефект.</p>
+<h2>Подключить своё приложение</h2>
+<p>Откройте <strong>Environments → User workflow</strong>, задайте обе локальные тестовые среды, затем отредактируйте и проверьте сценарий и политику. Подтвердите владение стендами перед запуском: сценарий может изменять тестовые данные. В <a href="https://github.com/qa-automation-engineering/CausalQA/blob/main/docs/workflows.md">workflows.md</a> описаны операции, сброс состояния, наблюдения и ограничения. Встроенным примерам Docker не нужен; для интеграционных стендов PostgreSQL/Kafka есть отдельные требования.</p></main></body></html>

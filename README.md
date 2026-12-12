@@ -7,7 +7,7 @@ CausalQA runs the same workflow against a reference backend version (baseline) a
 [![Verification](https://github.com/qa-automation-engineering/CausalQA/actions/workflows/validation.yml/badge.svg)](https://github.com/qa-automation-engineering/CausalQA/actions/workflows/validation.yml)
 [![Portable distribution](https://github.com/qa-automation-engineering/CausalQA/actions/workflows/package-verification.yml/badge.svg)](https://github.com/qa-automation-engineering/CausalQA/actions/workflows/package-verification.yml)
 
-[Download 1.0.0](https://github.com/qa-automation-engineering/CausalQA/releases/tag/v1.0.0) · [Русский](README_RU.md) · [User guide](docs/guide.md) · [Connect a workflow](docs/workflows.md) · [Verification](docs/verification-1.0.0.md) · [Website](https://qa-automation-engineering.github.io/CausalQA/)
+[Download 1.0.1](https://github.com/qa-automation-engineering/CausalQA/releases/tag/v1.0.1) В· [Р СѓСЃСЃРєРёР№](README_RU.md) В· [First run](docs/quickstart.md) В· [User guide](docs/guide.md) В· [Connect a workflow](docs/workflows.md) В· [Verification](docs/verification-1.0.1.md) В· [Website](https://qa-automation-engineering.github.io/CausalQA/)
 
 ![CausalQA workspace showing a detected refund regression, exact financial differences and a blocked release decision](docs/images/workspace.png)
 
@@ -27,7 +27,7 @@ Install **Java 21**, extract **CausalQA-portable.zip** from the release, then st
 java -jar causalqa.jar serve
 ```
 
-Open **http://127.0.0.1:18780**. Windows users can run `Start-CausalQA.ps1`; Linux users can run `./start.sh`.
+Open **http://127.0.0.1:18780**. Select **Run comparison** to detect the included deliberate refund error; choose **Clean control** for a permitted comparison. [Step-by-step walkthrough](docs/quickstart.md). Windows users can run `Start-CausalQA.ps1`; Linux users can run `./start.sh`.
 
 For a complete CLI experiment:
 
@@ -39,7 +39,7 @@ java -jar causalqa.jar demo --fixture orders --variant CLEAN --store demo-result
 java -jar causalqa.jar demo --fixture orders --variant REFUND_SHORT --store demo-results
 ```
 
-The second command succeeds as a defect-detection experiment. Its nonzero exit code can block a CI release. Open the saved `report.html` in the printed evidence bundle; reports remain usable after the tested services stop. The standalone release JAR is named `causalqa-1.0.0.jar`.
+The second command succeeds as a defect-detection experiment. Its nonzero exit code can block a CI release. Open the absolute `reportPath` printed in the JSON result; reports remain usable after the tested services stop. The standalone release JAR is named `causalqa-1.0.1.jar`.
 
 ## Engineering capabilities
 
@@ -74,19 +74,21 @@ Sixteen Java modules separate the model, scenario compiler, execution, compariso
 
 ## Verification you can inspect
 
-Release **1.0.0 passed seven hosted acceptance workflows** for the accepted source tree.
+Release **1.0.1** includes first-run guidance, configuration/result isolation, corrected display preferences and real download acceptance. Its [source-bound verification](docs/verification-1.0.1.md) is attached to the release. Publication requires all seven hosted acceptance workflows to pass for the exact merged source tree.
+
+The following measurements belong to **1.0.0**, which passed the seven gates:
 
 | Check | Recorded result |
 | --- | --- |
 | Full Maven suite | **641 tests**, zero failures, errors or skips |
-| Independent full regressions | **597 checks × 3 fresh runs**, all passed |
+| Independent full regressions | **597 checks Г— 3 fresh runs**, all passed |
 | Algorithmic core coverage | **96.49% lines / 78.84% branches**, eight declared modules |
 | Installation | Windows, two Linux jobs and a real Linux container |
 | Integration and UI | PostgreSQL, Kafka, unary gRPC, real Chromium, OrderFlow and SubscriptionFlow journeys |
 
 The suites have different scopes; repeated executions are not additional unique tests. The [verification report](docs/verification-1.0.0.md) includes run links, source revisions and whole-application coverage.
 
-[Release verification and run links](docs/verification-1.0.0.md) · [Executable acceptance criteria](docs/acceptance.md) · [Latest Actions runs](https://github.com/qa-automation-engineering/CausalQA/actions)
+[Release verification and run links](docs/verification-1.0.0.md) В· [Executable acceptance criteria](docs/acceptance.md) В· [Latest Actions runs](https://github.com/qa-automation-engineering/CausalQA/actions)
 
 The release includes **CausalQA-verification.zip** and **SHA256SUMS**. Historical development measurements remain under `docs/evidence/`.
 
@@ -102,10 +104,10 @@ python3 scripts/verify-maven-package.py --out verification-runs/maven
 python3 scripts/package-release.py --out verification-runs/package
 ```
 
-Use `mvnw.cmd` on Windows. The Maven package includes native drivers and the web application. `scripts/build.py` produces a smaller offline core/fixture build.
+Use `mvnw.cmd` and `python` on Windows. The Maven package includes native drivers and the web application. `scripts/build.py` produces a smaller offline core/fixture build.
 
 ## Scope
 
 Native destinations are explicit local test-lab connections. Unary gRPC is supported; streaming RPC is rejected. OpenAPI 3.1 response import supports a documented bounded schema subset and rejects unsupported rules. The dependency frontier reports observed divergence; it does not prove a physical root cause.
 
-[MIT license](LICENSE) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
+[MIT license](LICENSE) В· [Contributing](CONTRIBUTING.md) В· [Security](SECURITY.md)

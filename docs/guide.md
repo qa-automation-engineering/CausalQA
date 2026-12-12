@@ -12,7 +12,7 @@ Use a JDK/JRE 21 installation. Extract the portable archive. On Windows run `cau
 
 ## 3. First demonstration
 
-Run `java -jar causalqa.jar demo --fixture orders --variant REFUND_SHORT --store demo-results`. Inspect its JSON result and open the saved `report.html` within the printed bundle ID. The controlled candidate returns an incorrect refunded amount. The engine reports an explicit financial invariant failure and returns 2, which represents a successful defect-detection experiment, not a crash.
+Run `java -jar causalqa.jar demo --fixture orders --variant REFUND_SHORT --store demo-results`. Inspect its JSON result and open the absolute `reportPath`. The [first-run guide](quickstart.md) explains the complete browser workflow. The controlled candidate returns an incorrect refunded amount. The engine reports an explicit financial invariant failure and returns 2, which represents a successful defect-detection experiment, not a crash.
 
 ## 4. Architecture
 
@@ -42,7 +42,7 @@ The environment manager starts each fixture in a new child JVM with bounded memo
 
 ## 6. Scenario DSL
 
-Generate a valid plan with `causalqa init --fixture orders --out my-plan`. JSON schema version 1 includes a name, fixture, seed and finite steps. Every step has an ID, operation, dependency list, arguments and a `required` flag. References are objects of the form `{"ref":"create.id"}`. The compiler validates known operations, scalar types, references, causal dependencies and read/write order. Cycles, missing inputs and conflicting writes are rejected. Live operations: CREATE, ADJUST, CONFIRM, RENEW, CANCEL, VIEW, SNAPSHOT, EVENTS and CATALOG. RENEW belongs to the subscription domain. OBSERVE is reserved for normalized recorded input. CLI scenario and policy inputs accept JSON or a bounded YAML subset with two-space indentation, JSON-compatible scalar values, and JSON flow values. Tags, aliases, anchors, directives, merges and block scalars are rejected. Schema version 2 user workflows additionally support explicit branches, bounded polling and reverse-order compensation; see workflows.md. Arbitrary URLs and scripts are intentionally outside the executable capabilities.
+Generate a valid plan with `java -jar causalqa.jar init --fixture orders --out my-plan`. JSON schema version 1 includes a name, fixture, seed and finite steps. Every step has an ID, operation, dependency list, arguments and a `required` flag. References are objects of the form `{"ref":"create.id"}`. The compiler validates known operations, scalar types, references, causal dependencies and read/write order. Cycles, missing inputs and conflicting writes are rejected. Live operations: CREATE, ADJUST, CONFIRM, RENEW, CANCEL, VIEW, SNAPSHOT, EVENTS and CATALOG. RENEW belongs to the subscription domain. OBSERVE is reserved for normalized recorded input. CLI scenario and policy inputs accept JSON or a bounded YAML subset with two-space indentation, JSON-compatible scalar values, and JSON flow values. Tags, aliases, anchors, directives, merges and block scalars are rejected. Schema version 2 user workflows additionally support explicit branches, bounded polling and reverse-order compensation; see workflows.md. Arbitrary URLs and scripts are intentionally outside the executable capabilities.
 
 ## 7. CLI
 
@@ -74,7 +74,7 @@ PASS and EXPECTED_CHANGE are allowed only with complete valid evidence. REGRESSI
 
 ## 14. Web workspace
 
-`serve --port 18780 --store my-runs` starts a loopback Java HTTP server. The browser UI provides comparison, scenario/policy editing, validated persistent projects, causal dependency view, history and HTML/JSON/CSV/JUnit exports. Saved projects preserve scenario and policy digests and can be reopened after restarting the application. Execute a controlled example, view structured differences, select a signature for reduction, and open the saved offline report. The native package uses Spring Boot and a React/TypeScript frontend with thirteen sections. Background jobs persist across reloads, support cancellation and recover interrupted state after restart. A SQLite catalog indexes verified evidence. One live comparison is accepted at a time. The smaller offline build uses a JDK runtime fallback.
+`java -jar causalqa.jar serve --port 18780 --store my-runs` starts a loopback Java HTTP server. The browser UI provides comparison, scenario/policy editing, validated persistent projects, causal dependency view, history and HTML/JSON/CSV/JUnit exports. Saved projects preserve scenario and policy digests and can be reopened after restarting the application. Execute a controlled example, view structured differences, select a signature for reduction, and open the saved offline report. The native package uses Spring Boot and a React/TypeScript frontend with thirteen sections. Background jobs persist across reloads, support cancellation and recover interrupted state after restart. A SQLite catalog indexes verified evidence. One live comparison is accepted at a time. The smaller offline build uses a JDK runtime fallback.
 
 ## 15. Evidence, CI and reproducibility
 

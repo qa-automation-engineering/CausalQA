@@ -40,7 +40,7 @@ jobs:
       - name: Package native CausalQA
         run: ./mvnw -B -ntp -DskipTests=true package
       - name: Execute the live baseline control and controlled candidate
-        run: python scripts/orderflow-live/verify.py --source .orderflow-source --jar causalqa-cli/target/causalqa-cli-1.0.0.jar --out verification-runs/orderflow-live
+        run: python scripts/orderflow-live/verify.py --source .orderflow-source --jar causalqa-cli/target/causalqa-cli-1.0.1.jar --out verification-runs/orderflow-live
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:

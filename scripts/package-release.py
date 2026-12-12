@@ -9,7 +9,7 @@ import argparse, hashlib, json, os, re, shutil, socket, stat, subprocess, sys
 import tempfile, time, urllib.request, zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
-JAR = ROOT / "causalqa-cli/target/causalqa-cli-1.0.0.jar"
+JAR = ROOT / "causalqa-cli/target/causalqa-cli-1.0.1.jar"
 REQUIRED_CLASSES = {
     "org/springframework/boot/SpringApplication.class",
     "org/sqlite/JDBC.class",
@@ -24,7 +24,7 @@ REQUIRED_CLASSES = {
     "org/apache/kafka/clients/consumer/KafkaConsumer.class",
     "io/grpc/ManagedChannel.class",
     "META-INF/services/io.causalqa.observation.NativeTransport",
-    "web/index.html", "web/app.js", "web/styles.css"
+    "web/index.html", "web/app.js", "web/styles.css", "web/quickstart.html", "web/quickstart-ru.html"
 }
 LAUNCHERS = ("causalqa.cmd", "causalqa.sh", "Start-CausalQA.ps1", "start.sh")
 
@@ -72,13 +72,17 @@ def pack(out, commit, jar):
     stage = out / "package"
     stage.mkdir()
     shutil.copyfile(jar, stage / "causalqa.jar")
-    for name in (*LAUNCHERS, "LICENSE", "README.md", "README_RU.md", "CHANGELOG.md", "SECURITY.md"):
+    for name in (*LAUNCHERS, "LICENSE", "CHANGELOG.md", "SECURITY.md"):
         shutil.copyfile(ROOT / name, stage / name)
+    for name in ("README.md", "README_RU.md"):
+        shutil.copyfile(ROOT / "docs" / ("portable-" + name), stage / name)
     shutil.copytree(ROOT / "infrastructure",stage / "infrastructure")
     shutil.copyfile(ROOT / "compose.yaml",stage / "compose.yaml")
     (stage / "docs").mkdir()
-    for name in ("guide.md","workflows.md","acceptance.md","release-1.0.0.md"):
+    for name in ("guide.md","workflows.md","acceptance.md","release-1.0.0.md","release-1.0.1.md","quickstart.md","quickstart_RU.md","verification-1.0.0.md","verification-1.0.1.md"):
         shutil.copyfile(ROOT / "docs" / name, stage / "docs" / name)
+    (stage / "docs/images").mkdir()
+    shutil.copyfile(ROOT / "docs/images/browser-summary.json", stage / "docs/images/browser-summary.json")
     shutil.copytree(ROOT / "examples", stage / "examples")
     files = sorted(p for p in stage.rglob("*") if p.is_file())
     manifest = {"schemaVersion": 1, "sourceCommit": commit, "distribution": "native-java21",
@@ -159,7 +163,7 @@ def browser_server(root, checks):
                 time.sleep(.15)
             else:
                 raise RuntimeError("Packaged web server readiness deadline")
-            for path, ctype in (("/", "text/html"), ("/app.js", "text/javascript"), ("/styles.css", "text/css"), ("/api/metadata", "application/json"), ("/api/history", "application/json")):
+            for path, ctype in (("/", "text/html"), ("/quickstart", "text/html"), ("/quickstart/ru", "text/html"), ("/app.js", "text/javascript"), ("/styles.css", "text/css"), ("/api/metadata", "application/json"), ("/api/history", "application/json")):
                 with opener.open(origin + path, timeout=8) as response:
                     body = response.read(2*1024*1024)
                     if response.status != 200 or not body or not response.headers["Content-Type"].startswith(ctype):
@@ -180,9 +184,10 @@ def browser_server(root, checks):
 def smoke(archive, commit, out):
     checks = []
     with tempfile.TemporaryDirectory(prefix="causalqa clean installation ") as temporary:
-        root = Path(temporary) / "CausalQA package"
+        root = Path(temporary) / "CausalQA package \u0442\u0435\u0441\u0442"
         m = extract(archive, root, commit)
         checks.append("clean-extraction-file-digests")
+        checks.append("installation-path-with-spaces-and-unicode")
         if "CausalQA" not in cli(root, "--help", launcher=True):
             raise RuntimeError("Packaged launcher did not start")
         checks.append("platform-launcher")
@@ -190,6 +195,11 @@ def smoke(archive, commit, out):
         if "CausalQA" not in version:
             raise RuntimeError("Unexpected version response")
         checks.append("cli-version")
+        for document in root.rglob("*.md"):
+            for target in re.findall(r"\[[^\]]+\]\(([^)]+)\)",document.read_text(encoding="utf-8")):
+                if not target.startswith(("https://","http://","#")) and not document.parent.joinpath(target.split("#",1)[0]).is_file():
+                    raise RuntimeError("Broken packaged documentation link: "+target)
+        checks.append("portable-documentation-links")
         cli(root, "init", "--fixture", "orders", "--out", "my scenario")
         valid = json.loads(cli(root, "validate", "--scenario", "my scenario/scenario.json", "--policy", "my scenario/policy.json"))
         if not valid["valid"] or valid["steps"] < 1:
@@ -201,6 +211,9 @@ def smoke(archive, commit, out):
             identifier = value["id"]
             if not re.fullmatch(r"[a-f0-9-]{36}", identifier):
                 raise RuntimeError("Unexpected evidence bundle ID")
+            report_path=Path(value["reportPath"])
+            if not report_path.is_absolute() or not report_path.samefile(root/"smoke-runs"/identifier/"report.html") or not report_path.is_file():
+                raise RuntimeError("CLI reportPath does not point to the actual report")
             c = check_manifest(root / "smoke-runs" / identifier, expected)
             if expected == "REGRESSION" and "invariant|compensated-money" not in c["signatures"]:
                 raise RuntimeError("Designated money oracle missing")
