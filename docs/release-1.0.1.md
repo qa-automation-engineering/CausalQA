@@ -6,7 +6,7 @@ This release completes the first-run workflow and fixes issues reproduced in the
 - A changed candidate, plan, seed, scenario, policy or connection clears the previous decision. A changed seed must be applied before execution.
 - Row limits accept normal typing and persist correctly. Active search filters are visible and can be cleared; a filtered empty table cannot appear to be a clean comparison.
 - Local English/Russian first-run help covers clean and failing comparisons, evidence, minimization, projects and restart behavior.
-- Portable instructions describe the extracted application. CLI JSON includes the absolute report path while preserving existing fields.
+- Portable instructions describe the extracted application. UTF-8 CLI JSON includes the absolute report path while preserving existing fields; clean installation exercises paths with spaces and Unicode.
 - Browser acceptance exercises real report downloads, settings and configuration changes on Windows and Linux.
 
 ## Install

@@ -184,9 +184,10 @@ def browser_server(root, checks):
 def smoke(archive, commit, out):
     checks = []
     with tempfile.TemporaryDirectory(prefix="causalqa clean installation ") as temporary:
-        root = Path(temporary) / "CausalQA package"
+        root = Path(temporary) / "CausalQA package \u0442\u0435\u0441\u0442"
         m = extract(archive, root, commit)
         checks.append("clean-extraction-file-digests")
+        checks.append("installation-path-with-spaces-and-unicode")
         if "CausalQA" not in cli(root, "--help", launcher=True):
             raise RuntimeError("Packaged launcher did not start")
         checks.append("platform-launcher")
@@ -211,7 +212,7 @@ def smoke(archive, commit, out):
             if not re.fullmatch(r"[a-f0-9-]{36}", identifier):
                 raise RuntimeError("Unexpected evidence bundle ID")
             report_path=Path(value["reportPath"])
-            if not report_path.is_absolute() or report_path != (root/"smoke-runs"/identifier/"report.html").resolve() or not report_path.is_file():
+            if not report_path.is_absolute() or not report_path.samefile(root/"smoke-runs"/identifier/"report.html") or not report_path.is_file():
                 raise RuntimeError("CLI reportPath does not point to the actual report")
             c = check_manifest(root / "smoke-runs" / identifier, expected)
             if expected == "REGRESSION" and "invariant|compensated-money" not in c["signatures"]:

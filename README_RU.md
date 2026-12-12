@@ -7,7 +7,7 @@ CausalQA выполняет один сценарий на исходной ве
 [![Проверки](https://github.com/qa-automation-engineering/CausalQA/actions/workflows/validation.yml/badge.svg)](https://github.com/qa-automation-engineering/CausalQA/actions/workflows/validation.yml)
 [![Дистрибутив](https://github.com/qa-automation-engineering/CausalQA/actions/workflows/package-verification.yml/badge.svg)](https://github.com/qa-automation-engineering/CausalQA/actions/workflows/package-verification.yml)
 
-[Скачать 1.0.1](https://github.com/qa-automation-engineering/CausalQA/releases/tag/v1.0.1) · [English](README.md) · [Первый запуск](docs/quickstart_RU.md) · [Руководство](docs/guide.md) · [Подключить сценарий](docs/workflows.md) · [Результаты проверок](docs/verification-1.0.0.md) · [Сайт](https://qa-automation-engineering.github.io/CausalQA/)
+[Скачать 1.0.1](https://github.com/qa-automation-engineering/CausalQA/releases/tag/v1.0.1) · [English](README.md) · [Первый запуск](docs/quickstart_RU.md) · [Руководство](docs/guide.md) · [Подключить сценарий](docs/workflows.md) · [Результаты проверок](docs/verification-1.0.1.md) · [Сайт](https://qa-automation-engineering.github.io/CausalQA/)
 
 ![Рабочий интерфейс CausalQA: обнаруженная ошибка возврата, точные финансовые различия и блокировка выпуска](docs/images/workspace.png)
 
@@ -104,7 +104,7 @@ python3 scripts/verify-maven-package.py --out verification-runs/maven
 python3 scripts/package-release.py --out verification-runs/package
 ```
 
-В Windows используйте `mvnw.cmd`. Maven-пакет включает нативные драйверы и веб-приложение. `scripts/build.py` собирает сокращённый автономный вариант ядра и тестовых сервисов.
+В Windows используйте `mvnw.cmd` и `python`. Maven-пакет включает нативные драйверы и веб-приложение. `scripts/build.py` собирает сокращённый автономный вариант ядра и тестовых сервисов.
 
 ## Границы применения
 

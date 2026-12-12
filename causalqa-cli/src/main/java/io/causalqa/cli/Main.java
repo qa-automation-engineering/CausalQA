@@ -22,7 +22,7 @@ import java.util.concurrent.CountDownLatch;
 
 public final class Main {
     private Main(){}
-    public static void main(String[] args){System.exit(execute(args,System.out,System.err));}
+    public static void main(String[] args){var out=new PrintStream(System.out,true,StandardCharsets.UTF_8);var err=new PrintStream(System.err,true,StandardCharsets.UTF_8);int code=execute(args,out,err);out.flush();err.flush();System.exit(code);}
     public static int execute(String[] args,PrintStream out,PrintStream err){try{
         if(args.length==0||Set.of("help","--help","-h").contains(args[0])){out.println(help());return 0;}
         if(args[0].equals("--version")){out.println("CausalQA 1.0.1");return 0;}

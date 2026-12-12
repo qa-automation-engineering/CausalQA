@@ -5,7 +5,7 @@
 - Explain the deliberate refund example and release decision in the workspace; include English/Russian first-run help.
 - Clear stale comparison evidence when execution inputs change; require applying a changed seed before execution.
 - Preserve normal typing in the row-limit preference; expose and clear active search filters.
-- Print the absolute report path in CLI JSON while preserving existing fields.
+- Print the absolute report path in UTF-8 CLI JSON while preserving existing fields; verify installation paths with spaces and Unicode.
 - Ship portable-specific instructions with valid bundled links.
 - Exercise first-run help, seed application, stale-result clearing, settings persistence and real report downloads in Windows/Linux browser acceptance.
 
