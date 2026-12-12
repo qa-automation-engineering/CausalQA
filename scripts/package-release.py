@@ -79,8 +79,10 @@ def pack(out, commit, jar):
     shutil.copytree(ROOT / "infrastructure",stage / "infrastructure")
     shutil.copyfile(ROOT / "compose.yaml",stage / "compose.yaml")
     (stage / "docs").mkdir()
-    for name in ("guide.md","workflows.md","acceptance.md","release-1.0.1.md","quickstart.md","quickstart_RU.md","verification-1.0.0.md","verification-1.0.1.md"):
+    for name in ("guide.md","workflows.md","acceptance.md","release-1.0.0.md","release-1.0.1.md","quickstart.md","quickstart_RU.md","verification-1.0.0.md","verification-1.0.1.md"):
         shutil.copyfile(ROOT / "docs" / name, stage / "docs" / name)
+    (stage / "docs/images").mkdir()
+    shutil.copyfile(ROOT / "docs/images/browser-summary.json", stage / "docs/images/browser-summary.json")
     shutil.copytree(ROOT / "examples", stage / "examples")
     files = sorted(p for p in stage.rglob("*") if p.is_file())
     manifest = {"schemaVersion": 1, "sourceCommit": commit, "distribution": "native-java21",
@@ -192,9 +194,9 @@ def smoke(archive, commit, out):
         if "CausalQA" not in version:
             raise RuntimeError("Unexpected version response")
         checks.append("cli-version")
-        for name in ("README.md","README_RU.md","docs/quickstart.md","docs/quickstart_RU.md"):
-            for target in re.findall(r"\[[^\]]+\]\(([^)]+)\)",(root/name).read_text(encoding="utf-8")):
-                if not target.startswith(("https://","http://","#")) and not (root/name).parent.joinpath(target).is_file():
+        for document in root.rglob("*.md"):
+            for target in re.findall(r"\[[^\]]+\]\(([^)]+)\)",document.read_text(encoding="utf-8")):
+                if not target.startswith(("https://","http://","#")) and not document.parent.joinpath(target.split("#",1)[0]).is_file():
                     raise RuntimeError("Broken packaged documentation link: "+target)
         checks.append("portable-documentation-links")
         cli(root, "init", "--fixture", "orders", "--out", "my scenario")
