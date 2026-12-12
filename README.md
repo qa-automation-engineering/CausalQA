@@ -1,8 +1,8 @@
 # CausalQA
 
-**Distributed regression intelligence for Java backends.**
+**Compare backend versions, detect business regressions and reproduce failures.**
 
-Run the same business journey against baseline and candidate environments. Compare responses, database state, events and service dependencies. Keep a reproducible explanation of every release decision.
+CausalQA runs the same workflow against a reference backend version (baseline) and a changed version (candidate). It compares API responses, database state and events, checks business rules, and saves a reduced scenario that reproduces a detected regression.
 
 [![Verification](https://github.com/qa-automation-engineering/CausalQA/actions/workflows/validation.yml/badge.svg)](https://github.com/qa-automation-engineering/CausalQA/actions/workflows/validation.yml)
 [![Portable distribution](https://github.com/qa-automation-engineering/CausalQA/actions/workflows/package-verification.yml/badge.svg)](https://github.com/qa-automation-engineering/CausalQA/actions/workflows/package-verification.yml)
@@ -11,7 +11,7 @@ Run the same business journey against baseline and candidate environments. Compa
 
 ![CausalQA workspace showing a detected refund regression, exact financial differences and a blocked release decision](docs/images/workspace.png)
 
-*Actual Chromium acceptance run. Baseline is lilac; candidate is mint. [Screenshot provenance](docs/images/browser-summary.json).*
+*Actual workspace from a hosted Chromium acceptance run. [Run and screenshot details](docs/images/browser-summary.json).*
 
 ## The problem it solves
 
@@ -74,11 +74,21 @@ Sixteen Java modules separate the model, scenario compiler, execution, compariso
 
 ## Verification you can inspect
 
-The 1.0.0 publication requires **seven hosted acceptance workflows**, all passing for the exact accepted source tree. They cover full verification, three clean regressions, native SQL/Kafka/gRPC, a real browser, independent OrderFlow and SubscriptionFlow journeys, Windows/Linux installation and a real container.
+Release **1.0.0 passed seven hosted acceptance workflows** for the accepted source tree.
+
+| Check | Recorded result |
+| --- | --- |
+| Full Maven suite | **641 tests**, zero failures, errors or skips |
+| Independent full regressions | **597 checks × 3 fresh runs**, all passed |
+| Algorithmic core coverage | **96.49% lines / 78.84% branches**, eight declared modules |
+| Installation | Windows, two Linux jobs and a real Linux container |
+| Integration and UI | PostgreSQL, Kafka, unary gRPC, real Chromium, OrderFlow and SubscriptionFlow journeys |
+
+The suites have different scopes; repeated executions are not additional unique tests. The [verification report](docs/verification-1.0.0.md) includes run links, source revisions and whole-application coverage.
 
 [Release verification and run links](docs/verification-1.0.0.md) · [Executable acceptance criteria](docs/acceptance.md) · [Latest Actions runs](https://github.com/qa-automation-engineering/CausalQA/actions)
 
-The release includes **CausalQA-verification.zip** and **SHA256SUMS**. Measured coverage applies to the eight declared algorithmic modules; repeated executions are not additional unique tests. Older files under `docs/evidence/` describe their own development revisions.
+The release includes **CausalQA-verification.zip** and **SHA256SUMS**. Historical development measurements remain under `docs/evidence/`.
 
 ## Build from source
 
