@@ -244,6 +244,10 @@ def main():
             page.locator('nav button[data-tab="history"]').click()
             expect(page.locator("#historyRows")).to_contain_text("REGRESSION", timeout=15000)
             done("persisted-history")
+            page.locator("#historyRows tr").filter(has_text="REGRESSION").first.get_by_role("button", name="Inspect", exact=True).click()
+            expect(page.locator("#status")).to_contain_text("Viewing a saved comparison")
+            expect(page.locator("#decision")).to_have_text("REGRESSION")
+            done("history-inspection-identifies-saved-evidence")
             page.locator('nav button[data-tab="compare"]').click()
             assert page.locator('nav button[data-tab]').count() == 13
             for button in page.locator('nav button[data-tab]').all():

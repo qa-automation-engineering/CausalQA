@@ -80,7 +80,7 @@ function App(){
 
  async function openProject(id:string){try{const d=await api('/api/projects/'+id);setScenario(d.scenarioText??pretty(d.scenario));setPolicy(d.policyText??pretty(d.policy));clearComparison();setSeed(d.scenario.seed);setSeedDraft(String(d.scenario.seed));setPlanReady(true);if(d.scenario.schemaVersion===2){setSourceMode('http');setOwnedConfirm(false);}else{setSourceMode('fixture');if(d.scenario.fixture!=='recorded')setFixture(d.scenario.fixture);}setJourney(d.scenario.name==='subscriptionflow-lifecycle'?'lifecycle':'standard');setValidation('Loaded verified project: '+d.name);setTab('editor');}catch(e){failure(e);}}
 
- async function inspect(id:string){try{render(await api('/api/result/'+id));setTab('compare');}catch(e){failure(e);}}
+ async function inspect(id:string){try{render(await api('/api/result/'+id));setStatus('Viewing a saved comparison. Run comparison uses the current settings.');setTab('compare');}catch(e){failure(e);}}
 
  useEffect(()=>{(async()=>{try{const m=await api('/api/metadata');setVariants(m.variants);await plan();await refresh();await refreshProjects();await refreshJobs();try{const preferences=JSON.parse(localStorage.getItem('causalqa-preferences')||'{}');if(Number.isInteger(preferences.rowLimit)&&preferences.rowLimit>=20&&preferences.rowLimit<=500){setRowLimit(preferences.rowLimit);setRowLimitDraft(String(preferences.rowLimit));}if(typeof preferences.query==='string'&&preferences.query.length<=200)setQuery(preferences.query);}catch{}const last=localStorage.getItem('causalqa-job');if(last){try{const d=await api('/api/jobs/'+last);setJob(d);if(['QUEUED','RUNNING','CANCELLING'].includes(d.status)){setBusy(true);await waitJob(last);setBusy(false);}}catch{}}}catch(e){failure(e);}})();},[]);
 
