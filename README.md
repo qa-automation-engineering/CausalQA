@@ -7,11 +7,10 @@ CausalQA runs the same workflow against a reference backend version (baseline) a
 [![Verification](https://github.com/qa-automation-engineering/CausalQA/actions/workflows/validation.yml/badge.svg)](https://github.com/qa-automation-engineering/CausalQA/actions/workflows/validation.yml)
 [![Portable distribution](https://github.com/qa-automation-engineering/CausalQA/actions/workflows/package-verification.yml/badge.svg)](https://github.com/qa-automation-engineering/CausalQA/actions/workflows/package-verification.yml)
 
-[Download 1.0.1](https://github.com/qa-automation-engineering/CausalQA/releases/tag/v1.0.1) В· [Р СѓСЃСЃРєРёР№](README_RU.md) В· [First run](docs/quickstart.md) В· [User guide](docs/guide.md) В· [Connect a workflow](docs/workflows.md) В· [Verification](docs/verification-1.0.1.md) В· [Website](https://qa-automation-engineering.github.io/CausalQA/)
+[Download 1.0.1](https://github.com/qa-automation-engineering/CausalQA/releases/tag/v1.0.1) · [Русский](README_RU.md) · [First run](docs/quickstart.md) · [User guide](docs/guide.md) · [Connect a workflow](docs/workflows.md) · [Verification](docs/verification-1.0.1.md) · [Website](https://qa-automation-engineering.github.io/CausalQA/)
 
 ![CausalQA workspace showing a detected refund regression, exact financial differences and a blocked release decision](docs/images/workspace.png)
 
-*Actual workspace from a hosted Chromium acceptance run. [Run and screenshot details](docs/images/browser-summary.json).*
 
 ## The problem it solves
 
@@ -72,25 +71,11 @@ flowchart TD
 
 Sixteen Java modules separate the model, scenario compiler, execution, comparison, invariants, causality, classification, minimization, evidence, application, server and CLI. Java 21 implements the engine and primary tests; Python coordinates experiments and evidence checks; TypeScript implements the browser workspace.
 
-## Verification you can inspect
+## Quality verification
 
-Release **1.0.1** includes first-run guidance, configuration/result isolation, corrected display preferences and real download acceptance. Its [source-bound verification](docs/verification-1.0.1.md) is attached to the release. Publication requires all seven hosted acceptance workflows to pass for the exact merged source tree.
+Verification covers the Java engine, PostgreSQL, Kafka, unary gRPC, the Chromium workspace and installation on Windows and Linux. The release report records source revisions, environments and results.
 
-The following measurements belong to **1.0.0**, which passed the seven gates:
-
-| Check | Recorded result |
-| --- | --- |
-| Full Maven suite | **641 tests**, zero failures, errors or skips |
-| Independent full regressions | **597 checks Г— 3 fresh runs**, all passed |
-| Algorithmic core coverage | **96.49% lines / 78.84% branches**, eight declared modules |
-| Installation | Windows, two Linux jobs and a real Linux container |
-| Integration and UI | PostgreSQL, Kafka, unary gRPC, real Chromium, OrderFlow and SubscriptionFlow journeys |
-
-The suites have different scopes; repeated executions are not additional unique tests. The [verification report](docs/verification-1.0.0.md) includes run links, source revisions and whole-application coverage.
-
-[Release verification and run links](docs/verification-1.0.0.md) В· [Executable acceptance criteria](docs/acceptance.md) В· [Latest Actions runs](https://github.com/qa-automation-engineering/CausalQA/actions)
-
-The release includes **CausalQA-verification.zip** and **SHA256SUMS**. Historical development measurements remain under `docs/evidence/`.
+[Version 1.0.1 verification](docs/verification-1.0.1.md) · [Acceptance criteria](docs/acceptance.md) · [GitHub Actions](https://github.com/qa-automation-engineering/CausalQA/actions)
 
 ## Build from source
 
@@ -110,4 +95,4 @@ Use `mvnw.cmd` and `python` on Windows. The Maven package includes native driver
 
 Native destinations are explicit local test-lab connections. Unary gRPC is supported; streaming RPC is rejected. OpenAPI 3.1 response import supports a documented bounded schema subset and rejects unsupported rules. The dependency frontier reports observed divergence; it does not prove a physical root cause.
 
-[MIT license](LICENSE) В· [Contributing](CONTRIBUTING.md) В· [Security](SECURITY.md)
+[MIT license](LICENSE) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
